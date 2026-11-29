@@ -6,7 +6,7 @@
 <title>쉬는 시간 카페</title>
 <meta name="description" content="반 친구들과 쉬는 시간에 들어와 돌아다니는 온라인 카페 라운지: 음료 주문, 피아노, 불멍·물멍·비 오는 창가">
 <meta name="theme-color" content="#2a1d17">
-<meta name="lounge-build" content="2026-11-26-cats1">
+<meta name="lounge-build" content="2026-11-29-saw1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -651,7 +651,7 @@ const Cafe={id:"cafe",W:2400,H:1600,top:262,orders:[],notes:[],taps:[],robot:{sa
     const now=performance.now(), list=this.orders.filter(o=>!o.done||now-o.end<20000).slice(-4);
     if(!list.length){ c.fillStyle="rgba(255,255,255,.55)"; c.font="600 14px 'IBM Plex Sans KR'"; c.fillText("카운터에서 주문해요!",462,80); }
     list.forEach((o,i)=>{ c.fillStyle=o.done?"#ffd59a":"#fff"; c.font="600 14px 'IBM Plex Sans KR'"; const st=o.done?"✓ 나왔어요":now>=o.start?"만드는 중…":"대기"; c.fillText(`${MENU[o.o].e} ${o.n}`.slice(0,12),462,70+i*20); c.textAlign="right"; c.fillText(st,652,70+i*20); c.textAlign="left"; });
-    Sky.back(c,t); },
+    Sky.back(c,t); Seesaw.draw(c,t); },
   prop(c,p,t){ const x=p.x, y=p.y;
     if(p.k==="cat"){ Cats.draw(c,p,t); return; }
     if(p.k==="counter"){ c.fillStyle="#efe6da"; c.fillRect(50,300,645,82); c.fillStyle="rgba(150,130,110,.15)"; for(let i=0;i<12;i++) c.fillRect(60+i*54,300,30,82);
@@ -677,7 +677,7 @@ const Cafe={id:"cafe",W:2400,H:1600,top:262,orders:[],notes:[],taps:[],robot:{sa
     this.notes=this.notes.filter(n=>{ n.l+=1/60; n.y-=40/60; n.x+=Math.sin(n.l*4+n.p)*.6; const a=1-n.l/2.4; if(a<=0) return false; c.globalAlpha=a; c.fillStyle=n.c; c.font="700 34px 'Gaegu'"; c.textAlign="center"; c.fillText(n.s,n.x,n.y); c.globalAlpha=1; return true; });
     const rb=this.robot, now=performance.now(); let say=rb.say&&now-rb.sayT<4000?rb.say:""; const mk=this.making(); if(!say&&mk) say=`${MENU[mk.o].e} ${mk.n}님 음료 만드는 중…`;
     if(say){ c.save(); c.translate(370,148); const ns=clamp(.85/SCc,1,1.7); c.scale(ns,ns); bubble(c,say,0,0,1); c.restore(); }
-    Cats.front(c); },
+    Cats.front(c); Seesaw.front(c); Bomb.front(c,t); },
   mini(c,k){ for(const d of DOORS){ c.fillStyle=d.col; c.fillRect((d.x-80)*k,10*k,160*k,240*k); } c.fillStyle="#efe6da"; c.fillRect(50*k,300*k,645*k,146*k); c.fillStyle="#2b2230"; c.fillRect(2040*k,1150*k,270*k,150*k); },
   click(w){ if(!w.mini&&Sky.click(w)) return true;
     for(const d of DOORS) if(Math.abs(w.x-d.x)<100&&w.y<255){ goTo(d.x,290,{k:"door",r:d.r}); return true; }
@@ -689,19 +689,21 @@ const Cafe={id:"cafe",W:2400,H:1600,top:262,orders:[],notes:[],taps:[],robot:{sa
   acts(){ const m=Room.me, L=[];
     if(this.pending>=0) L.push({t:`🛎️ ${MENU[this.pending].e} 받으러 가기`,cls:"hot",fn:()=>goTo(COUNTER.x,COUNTER.y+30,{k:"counter"})});
     else L.push({t:"☕ 주문하기",fn:()=>{ if(Math.hypot(m.x-COUNTER.x,(m.y-COUNTER.y)*1.3)<260) openMenu(); else goTo(COUNTER.x+rnd(-120,120),COUNTER.y+30,{k:"counter"}); }});
-    L.push({t:`🐱 고양이 찾기 ${Cats.count()}/${CAT_N}`,cls:Cats.doneAt?"":"",fn:()=>Cats.open()});
+    L.push({t:Bomb.label(),cls:Bomb.B.st==="on"&&Bomb.B.h===ME.id?"on":"",fn:()=>Bomb.start()});
+    L.push({t:`🐱 고양이 찾기 ${Cats.count()}/${CAT_N}`,fn:()=>Cats.open()});
     L.push({t:"🪑 자리 고르기",fn:openSeats}); L.push({t:"🚪 다른 방 가기",fn:openRooms});
     L.push({t:CAFE_MUSIC?"🎵 카페 음악 켜짐":"🔇 카페 음악 꺼짐",toggle:()=>CAFE_MUSIC,fn:()=>{ CAFE_MUSIC=!CAFE_MUSIC; try{ localStorage.setItem("lounge-cafemusic",CAFE_MUSIC?"1":"0"); }catch(e){} buildActs(); }});
     L.push({t:"🎹 피아노",fn:()=>{ const s=this.seats[this.piano]; if(m.st!==this.piano) goTo(s.ax,s.ay,{k:"seat",i:this.piano}); }}); return L; },
   making(){ const now=performance.now(); return this.orders.find(o=>!o.done&&now>=o.start); },
   addOrder(id,n,o){ const now=performance.now(), last=this.orders.filter(x=>!x.done).pop(), start=last?Math.max(now,last.end):now;
     this.orders.push({id,n,o,start,end:start+5200,done:false,mine:id===ME.id}); if(this.orders.length>14) this.orders.splice(0,this.orders.length-14); },
-  onEnter(){ Cats.setup(); buildActs(); setTimeout(()=>{ if(Room.id!=="cafe") return; let seen=""; try{ seen=localStorage.getItem("lounge-cathi")||""; }catch(e){}
+  onEnter(){ Cats.setup(); Bomb.B={v:0,st:"idle"}; Bomb.prevSt="idle"; Bomb.prevH=null; Bomb.foam.clear(); buildActs(); setTimeout(()=>{ if(Room.id!=="cafe") return; let seen=""; try{ seen=localStorage.getItem("lounge-cathi")||""; }catch(e){}
       if(seen!==Cats.day&&Cats.count()<CAT_N){ try{ localStorage.setItem("lounge-cathi",Cats.day); }catch(e){} toast("🐱 카페 곳곳에 고양이 10마리가 숨어 있어요! 찾으면 눌러 보세요",3200); setTimeout(()=>{ if(Room.id==="cafe") Sky.announce(); },3600); }
       else Sky.announce(); },900); },
-  tick(){ Cats.tick(); const now=performance.now(); for(const o of this.orders){ if(!o.done&&now>=o.end){ o.done=true; this.robot.say=`${o.n}님! ${MENU[o.o].n} 나왔어요 ${MENU[o.o].e}`; this.robot.sayT=now; if(Room.id==="cafe"){ blip(1320,.35,.05); setTimeout(()=>blip(1760,.45,.045),130); }
+  tick(){ Cats.tick(); Seesaw.tick(); Bomb.tick(); const now=performance.now(); for(const o of this.orders){ if(!o.done&&now>=o.end){ o.done=true; this.robot.say=`${o.n}님! ${MENU[o.o].n} 나왔어요 ${MENU[o.o].e}`; this.robot.sayT=now; if(Room.id==="cafe"){ blip(1320,.35,.05); setTimeout(()=>blip(1760,.45,.045),130); }
         if(o.mine){ const m=Room.me; if(Room.id==="cafe"&&Math.hypot(m.x-COUNTER.x,m.y-COUNTER.y)<260) takeDrink(o.o); else { this.pending=o.o; toast(`🛎️ ${MENU[o.o].n} 나왔어요! 카페 카운터에서 받아 가세요`,2600); if(Room.id==="cafe") buildActs(); } } } } },
-  ev(d){ if(d.k==="order"){ const o=+d.o; if(!(o>=0&&o<MENU.length)) return; const now=performance.now(); if(now-(this.orderBy.get(d.id)||0)<4000) return; this.orderBy.set(d.id,now); this.addOrder(d.id,clean(d.n,8)||"친구",o); }
+  ev(d){ if(d.k==="bs"||d.k==="breq"){ Bomb.ev(d); return; }
+    if(d.k==="order"){ const o=+d.o; if(!(o>=0&&o<MENU.length)) return; const now=performance.now(); if(now-(this.orderBy.get(d.id)||0)<4000) return; this.orderBy.set(d.id,now); this.addOrder(d.id,clean(d.n,8)||"친구",o); }
     if(d.k==="note"){ const i=+d.i; if(!(i>=0&&i<NOTES.length)) return; const now=performance.now(), b=this.noteBy.get(d.id)||{t:0,n:0}; if(now-b.t>1000){ b.t=now; b.n=0; } if(++b.n>12) return; this.noteBy.set(d.id,b);
       const d2=Math.hypot(Room.me.x-2175,Room.me.y-1300); playNote(i,.16*clamp(1-d2/1600,.12,1)); this.spawnNote(i); } },
   spawnNote(i){ this.notes.push({x:2175+rnd(-90,90),y:1150,l:0,p:rnd(0,6),s:i%2?"♪":"♫",c:["#ffd59a","#ffb4c6","#b5e3ff","#c9f2c0"][i%4]}); },
@@ -834,6 +836,109 @@ const Sky={view:-1,wx:"clear",hr:-1,flakes:[],told:"",
     if(tint){ c.save(); c.globalCompositeOperation=tint[1]; c.fillStyle=tint[0]; c.fillRect(0,0,Cafe.W,Cafe.H); c.restore(); }
     if(w==="rain"||w==="cloudy"||w==="snow"){ c.fillStyle="rgba(60,70,90,.06)"; c.fillRect(0,0,Cafe.W,Cafe.H); } },
   click(w){ for(const [x0,y0,x1,y1] of this.slots()) if(w.x>x0-8&&w.x<x1+8&&w.y>y0-8&&w.y<y1+10){ this.cycle(); return true; } return false; }
+};
+
+/* ================= ⚖️ 다 같이 시소 (양쪽 인원이 같아야 깃발이 올라가요) ================= */
+const SAW={x:390,y:770,half:220};
+const Seesaw={ang:0,flag:0,hold:0,L:0,R:0,best:0,okT:0,conf:[],day:"",
+  load(){ const d=(ME.key||"")+"|"+localDay(); if(d===this.day) return; this.day=d; this.best=0; try{ this.best=+localStorage.getItem("lounge-saw|"+d)||0; }catch(e){} },
+  side(p){ if(!p||p.st>=0) return 0; const dy=p.y-SAW.y; if(dy<-70||dy>60) return 0; const dx=p.x-SAW.x; if(dx<-SAW.half-30||dx>SAW.half+30) return 0; return dx<-60?-1:dx>60?1:0; },
+  count(){ let L=0,R=0; for(const p of [Room.me,...Room.peers.values()]){ const s=this.side(p); if(s<0) L++; else if(s>0) R++; } this.L=L; this.R=R; },
+  lastT:0, tick(){ if(Room.id!=="cafe") return; const nw=performance.now(), dt=Math.min(.1,(nw-(this.lastT||nw))/1000); this.lastT=nw; this.load(); this.count(); const {L,R}=this, bal=L===R&&L>=1;
+    const target=bal?0:clamp((R-L)*.07,-.2,.2)+(L+R===0?0:0); this.ang+=(target-this.ang)*Math.min(1,dt*4);
+    if(bal){ this.hold=Math.min(1.6,this.hold+dt); } else this.hold=Math.max(0,this.hold-dt*2);
+    this.flag+=((this.hold>=1.5?1:this.hold/1.5*.6)-this.flag)*Math.min(1,dt*5);
+    if(bal&&this.hold>=1.5&&this.okT!==L){ this.okT=L; this.win(L); } if(!bal&&this.hold===0) this.okT=0;
+    for(let i=this.conf.length-1;i>=0;i--){ const f=this.conf[i]; f.l+=dt; f.vy+=520*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; f.r+=f.vr*dt; if(f.l>2.2) this.conf.splice(i,1); } },
+  win(n){ const mine=this.side(Room.me)!==0, rec=n>this.best; if(rec){ this.best=n; try{ localStorage.setItem("lounge-saw|"+this.day,String(n)); }catch(e){} }
+    const cols=["#ff6b6b","#ffd43b","#69db7c","#4dabf7","#f783ac","#fff"]; for(let i=0;i<46;i++) this.conf.push({x:SAW.x+rnd(-40,40),y:SAW.y-150,vx:rnd(-280,280),vy:rnd(-520,-180),r:rnd(0,6),vr:rnd(-10,10),l:0,c:cols[i%6]});
+    if(mine){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>blip(f,.2,.06,"triangle"),i*90)); toast(rec&&n>1?`⚖️ 균형 성공! ${n}:${n} 새 기록! 다음엔 ${n+1}:${n+1} 도전!`:`⚖️ 균형 성공! ${n}:${n} 🎉 다음엔 ${n+1}:${n+1} 도전!`,2600); } },
+  draw(c,t){ const {x,y,half}=SAW, a=this.ang, L=this.L, R=this.R, bal=L===R&&L>=1;
+    c.fillStyle="rgba(30,15,5,.18)"; c.beginPath(); c.ellipse(x,y+8,half+20,22,0,0,7); c.fill();
+    // 받침
+    c.fillStyle="#8a5a3c"; c.beginPath(); c.moveTo(x-34,y+6); c.lineTo(x+34,y+6); c.lineTo(x+10,y-40); c.lineTo(x-10,y-40); c.closePath(); c.fill(); c.fillStyle="#6d4630"; c.fillRect(x-38,y,76,9);
+    // 판
+    c.save(); c.translate(x,y-42); c.rotate(a);
+    const pg=c.createLinearGradient(0,-12,0,12); pg.addColorStop(0,"#ffb35c"); pg.addColorStop(1,"#e8862f"); c.fillStyle=pg; rr(c,-half,-11,half*2,22,10); c.fill();
+    c.fillStyle="rgba(255,255,255,.25)"; rr(c,-half+8,-9,half*2-16,6,3); c.fill();
+    for(const s of [-1,1]){ c.fillStyle=s<0?"#4dabf7":"#ff6b6b"; rr(c,s*half-(s<0?0:70),-13,70,26,10); c.fill(); c.strokeStyle="#5c3a26"; c.lineWidth=5; c.beginPath(); c.moveTo(s*(half-84),-10); c.lineTo(s*(half-84),-38); c.lineTo(s*(half-60),-38); c.stroke(); }
+    c.fillStyle="#5c3a26"; c.beginPath(); c.arc(0,0,9,0,7); c.fill(); c.restore();
+    // 깃발
+    const fh=20+this.flag*110, py=y-50; c.strokeStyle="#d9d9d9"; c.lineWidth=4; c.beginPath(); c.moveTo(x,py); c.lineTo(x,py-140); c.stroke();
+    const wv=Math.sin(t/180)*4; c.fillStyle=bal&&this.hold>=1.5?"#ffd43b":"#fff"; c.beginPath(); c.moveTo(x+2,py-fh-26); c.quadraticCurveTo(x+26,py-fh-22+wv,x+46,py-fh-14); c.lineTo(x+2,py-fh); c.closePath(); c.fill(); c.strokeStyle="rgba(0,0,0,.2)"; c.lineWidth=1.5; c.stroke();
+    c.fillStyle="#7a5038"; c.font="700 16px 'Gaegu'"; c.textAlign="center"; c.fillText("⚖️",x+24,py-fh-11);
+    // 인원
+    const sc=clamp(.85/SCc,1,1.6); c.save(); c.translate(x,y+78); c.scale(sc,sc); c.font="800 22px 'Gaegu'"; c.lineWidth=5; c.strokeStyle="rgba(40,20,10,.75)";
+    const txt=`${L} : ${R}`; c.strokeText(txt,0,0); c.fillStyle=bal?"#ffe066":"#fff"; c.fillText(txt,0,0);
+    c.font="700 15px 'Gaegu'"; const sub=L+R===0?"양쪽에 같은 인원이 올라타요!":bal?(this.hold>=1.5?"🎉 균형!":"버텨요…!"):L>R?"오른쪽이 모자라요 →":"← 왼쪽이 모자라요"; c.strokeText(sub,0,22); c.fillStyle="#fff2c8"; c.fillText(sub,0,22);
+    if(this.best){ c.font="700 13px 'Gaegu'"; const b=`오늘 최고 ${this.best}:${this.best}`; c.strokeText(b,0,40); c.fillStyle="#ffd8a8"; c.fillText(b,0,40); } c.restore(); },
+  front(c){ for(const f of this.conf){ c.save(); c.translate(f.x,f.y); c.rotate(f.r); c.globalAlpha=clamp(2.2-f.l,0,1); c.fillStyle=f.c; c.fillRect(-4,-2.5,8,5); c.restore(); } c.globalAlpha=1; }
+};
+
+/* ================= ☕💣 커피 폭탄 돌리기 (방장 기기가 판정) ================= */
+function avS(p){ return .64; } // 카페 아바타 크기
+function headY(p){ const st=p.st>=0&&Cafe.seats[p.st]?Cafe.seats[p.st].h:0; return p.y-(82+st)*avS(p); }
+function bombSfx(k){ if(!snd.ctx||!snd.on) return;
+  if(k==="start"){ blip(330,.12,.06,"square",2); setTimeout(()=>blip(660,.25,.06,"square",1.5),130); }
+  else if(k==="get"){ blip(1200,.08,.06,"square"); setTimeout(()=>blip(900,.08,.06,"square"),90); setTimeout(()=>blip(1200,.08,.06,"square"),180); }
+  else if(k==="pass"){ nzBurst(snd.ctx.currentTime,.08,"bandpass",3000,2,.18); blip(880,.1,.05,"triangle",1.4); }
+  else if(k==="boom"){ nzBurst(snd.ctx.currentTime,.6,"lowpass",900,.8,.5); blip(140,.5,.09,"sawtooth",.4); setTimeout(()=>[392,330,262].forEach((f,i)=>setTimeout(()=>blip(f,.22,.05,"triangle"),i*150)),400); } }
+const Bomb={B:{v:0,st:"idle"},endAt:0,lastSend:0,immUntil:0,prevH:null,prevSt:"idle",gotAt:0,lastReq:0,foam:new Map(),pops:[],
+  ids(){ return [ME.id,...Room.peers.keys()]; },
+  hostId(){ let h=ME.id; for(const id of Room.peers.keys()) if(id<h) h=id; return h; },
+  isHost(){ return this.hostId()===ME.id; },
+  rem(){ return Math.max(0,this.endAt-performance.now()); },
+  names(){ const o={}; o[ME.id]=clean(ME.n,8); for(const [id,p] of Room.peers) o[id]=p.n; return o; },
+  req(o){ pub(tRoom("cafe"),{t:"e",k:"breq",...o}); if(this.isHost()) this.hostReq(ME.id,o); },
+  push(){ this.B.v=(this.B.v||0)+1; this.lastSend=performance.now(); pub(tRoom("cafe"),{t:"e",k:"bs",b:this.B,rem:Math.round(this.rem())}); this.apply(); },
+  start(){ if(this.B.st!=="idle"){ toast("☕💣 이미 커피 폭탄이 돌고 있어요!"); return; } if(!Room.peers.size){ toast("친구가 1명 이상 카페에 있어야 시작할 수 있어요 🙂"); return; } this.req({op:"start"}); },
+  hostReq(from,o){ const B=this.B, now=performance.now(), ids=this.ids();
+    if(o.op==="start"&&B.st==="idle"){ if(ids.length<2){ if(from===ME.id) toast("친구가 1명 이상 카페에 있어야 시작할 수 있어요 🙂"); return; }
+      const nm=this.names(); this.B={v:B.v,st:"on",h:ids[Math.floor(Math.random()*ids.length)],imm:null,by:nm[from]||"친구",nm,n:0}; this.endAt=now+rnd(25000,40000); this.immUntil=0; this.push(); return; }
+    if(o.op==="pass"&&B.st==="on"&&from===B.h&&typeof o.who==="string"&&o.who!==from&&ids.includes(o.who)&&!(B.imm===o.who&&now<this.immUntil)){
+      B.imm=from; B.h=o.who; B.nm=this.names(); B.n=(B.n||0)+1; this.immUntil=now+1500; this.push(); } },
+  hostTick(){ if(!this.isHost()) return; const B=this.B, now=performance.now(), ids=this.ids();
+    if(B.st==="on"){ if(ids.length<2){ this.B={v:B.v,st:"idle"}; this.push(); return; }
+      if(!ids.includes(B.h)){ B.h=ids[Math.floor(Math.random()*ids.length)]; B.imm=null; B.nm=this.names(); this.push(); return; }
+      if(now>=this.endAt){ B.st="boom"; B.boom=B.h; B.nm=this.names(); this.endAt=now+4000; this.push(); return; } }
+    if(B.st==="boom"&&now>=this.endAt){ this.B={v:B.v,st:"idle"}; this.push(); return; }
+    if(B.st!=="idle"&&now-this.lastSend>1000) this.push(); },
+  onBs(b,rem,from){ if(!b||typeof b!=="object") return; if(from!==this.hostId()&&(+b.v||0)<=(this.B.v||0)) return;
+    const st=["idle","on","boom"].includes(b.st)?b.st:"idle", nm={}; if(b.nm&&typeof b.nm==="object") for(const id in b.nm) nm[id]=clean(b.nm[id],8);
+    const s=x=>typeof x==="string"?x.slice(0,40):null;
+    this.B={v:+b.v||0,st,h:s(b.h),imm:s(b.imm),boom:s(b.boom),by:clean(b.by||"",8),nm,n:clamp(+b.n||0,0,999)}; this.endAt=performance.now()+clamp(+rem||0,0,60000); this.apply(); },
+  nameOf(id){ return id===ME.id?"나":(this.B.nm&&this.B.nm[id])||(Room.peers.get(id)||{}).n||"친구"; },
+  pos(id){ return id===ME.id?Room.me:Room.peers.get(id); },
+  apply(){ const B=this.B, now=performance.now(), ps=this.prevSt, ph=this.prevH; this.prevSt=B.st; this.prevH=B.st==="on"?B.h:null;
+    if(B.st==="on"&&ps!=="on"){ bombSfx("start"); toast(`☕💣 커피 폭탄 돌리기 시작! ${B.h===ME.id?"내가":this.nameOf(B.h)+"님이"} 뜨거운 커피를 들고 있어요. 친구에게 닿으면 넘어가요!`,3000); }
+    if(B.st==="on"&&B.h===ME.id&&ph!==ME.id){ this.gotAt=now; if(ps==="on"){ bombSfx("get"); toast("😱 뜨거운 커피가 나한테! 빨리 친구한테 닿아서 넘겨요!",1800); } }
+    else if(B.st==="on"&&ph&&ph!==B.h){ bombSfx("pass"); const p=this.pos(B.h); if(p) this.pops.push({x:p.x,y:headY(p)-60,k:0,txt:"앗 뜨거! ☕"}); }
+    if(B.st==="boom"&&ps!=="boom"&&B.boom){ bombSfx("boom"); this.foam.set(B.boom,now+12000); const p=this.pos(B.boom); if(p) this.pops.push({x:p.x,y:headY(p)-60,k:0,txt:"💥 펑!",big:1});
+      toast(B.boom===ME.id?"💥 펑! 내 얼굴이 커피 거품투성이가 됐어요 ☕😵":`💥 펑! ${this.nameOf(B.boom)}님 얼굴이 커피 거품투성이! ☕😵`,3000); }
+    if(Room.id==="cafe") buildActs(); },
+  tick(){ if(Room.id!=="cafe") return; this.hostTick(); const B=this.B, now=performance.now(), m=Room.me;
+    if(B.st!=="on"||B.h!==ME.id||now-this.gotAt<700||now-this.lastReq<400) return;
+    for(const [id,p] of Room.peers){ if(B.imm===id&&now<this.gotAt+1500) continue; if(Math.hypot(p.x-m.x,(p.y-m.y)*1.25)<64){ this.lastReq=now; this.req({op:"pass",who:id}); break; } } },
+  ev(d){ if(d.k==="bs") this.onBs(d.b,d.rem,d.id); else if(d.k==="breq"&&this.isHost()) this.hostReq(d.id,d); },
+  cup(c,x,y,t,heat){ const sh=heat>.8?Math.sin(t/30)*3*(heat-.8)*5:0; c.save(); c.translate(x+sh,y);
+    const gl=c.createRadialGradient(0,0,4,0,0,38); gl.addColorStop(0,`rgba(255,${Math.round(160-heat*130)},60,${.35+heat*.35})`); gl.addColorStop(1,"rgba(255,80,40,0)"); c.fillStyle=gl; c.beginPath(); c.arc(0,0,38,0,7); c.fill();
+    c.strokeStyle="rgba(255,255,255,.75)"; c.lineWidth=3; c.lineCap="round"; for(let i=-1;i<=1;i++){ const o=(t/300+i)%1; c.globalAlpha=1-o; c.beginPath(); c.moveTo(i*7,-14-o*20); c.quadraticCurveTo(i*7+5,-20-o*20,i*7,-26-o*20); c.stroke(); } c.globalAlpha=1;
+    c.fillStyle="#fff"; c.beginPath(); c.moveTo(-13,-12); c.lineTo(13,-12); c.lineTo(10,12); c.lineTo(-10,12); c.closePath(); c.fill();
+    c.fillStyle=`rgb(${Math.round(150+heat*105)},${Math.round(90-heat*60)},${Math.round(60-heat*30)})`; c.fillRect(-12,-3,24,8);
+    c.strokeStyle="#fff"; c.lineWidth=3; c.beginPath(); c.arc(14,0,6,-1.2,1.2); c.stroke();
+    c.fillStyle="#3b2a20"; c.font="700 13px 'Gaegu'"; c.textAlign="center"; c.fillText("💣",0,10); c.restore(); },
+  foamOn(c,p,t,left){ const s=avS(p), x=p.x, y=headY(p); c.save(); c.globalAlpha=clamp(left/1500,0,1);
+    const blob=(bx,by,r,col)=>{ c.fillStyle=col; c.beginPath(); c.arc(x+bx*s,y+by*s,r*s,0,7); c.fill(); };
+    [[-14,-8,13],[8,-12,14],[16,6,12],[-10,10,12],[2,2,15],[-20,2,9],[20,-6,9],[0,-22,10]].forEach(([bx,by,r])=>blob(bx,by+2,r,"#c8a27c"));
+    [[-14,-10,11],[8,-14,12],[16,4,10],[-10,8,10],[2,0,13],[-20,0,7],[20,-8,7],[0,-24,8]].forEach(([bx,by,r])=>blob(bx,by,r,"#f6e7d3"));
+    blob(-8,-2,3.2,"#2b2b2b"); blob(8,-2,3.2,"#2b2b2b"); c.strokeStyle="#7a5038"; c.lineWidth=2*s; c.beginPath(); c.arc(x,y+10*s,5*s,.2,Math.PI-.2,true); c.stroke();
+    for(let i=0;i<3;i++){ const dy=((t/600+i/3)%1)*30; c.fillStyle="#c8a27c"; c.beginPath(); c.ellipse(x+(i-1)*12*s,y+20*s+dy,2.5,4,0,0,7); c.fill(); } c.restore(); c.globalAlpha=1; },
+  front(c,t){ const B=this.B, now=performance.now();
+    for(const [id,until] of this.foam){ const left=until-now; if(left<=0){ this.foam.delete(id); continue; } const p=this.pos(id); if(p) this.foamOn(c,p,t,left); }
+    if(B.st==="on"&&B.h){ const p=this.pos(B.h); if(p){ const heat=clamp(1-this.rem()/25000,0,1); this.cup(c,p.x,headY(p)-44,t,heat); } }
+    for(let i=this.pops.length-1;i>=0;i--){ const f=this.pops[i]; f.k+=1/90; if(f.k>=1){ this.pops.splice(i,1); continue; } const sc=clamp(.85/SCc,1,1.7)*(f.big?1.4:1);
+      c.save(); c.translate(f.x,f.y-f.k*40); c.scale(sc,sc); c.globalAlpha=1-f.k; c.font="800 22px 'Gaegu'"; c.textAlign="center"; c.lineWidth=5; c.strokeStyle="rgba(40,20,10,.75)"; c.strokeText(f.txt,0,0); c.fillStyle=f.big?"#ffd43b":"#fff"; c.fillText(f.txt,0,0); c.restore(); } c.globalAlpha=1; },
+  label(){ const B=this.B; return B.st==="on"?(B.h===ME.id?"☕💣 내가 들고 있어요!":"☕💣 커피 폭탄 진행 중"):B.st==="boom"?"💥 펑!":"☕💣 커피 폭탄 돌리기"; }
 };
 
 /* ================= 불멍 캠프장 ================= */
