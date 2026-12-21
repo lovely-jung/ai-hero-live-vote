@@ -1,0 +1,15 @@
+import { $ } from "./net.js";
+const q = new URLSearchParams(location.search);
+const room = q.get("r");
+if (q.has("host")) (await import("./host.js")).start();
+else if (/^\d{5}$/.test(room ?? "")) (await import("./play.js")).start(room);
+else {
+  $("home").hidden = false;
+  $("goHost").onclick = () => location.assign("?host");
+  $("codeForm").onsubmit = (e) => {
+    e.preventDefault();
+    const c = $("code").value.trim();
+    if (/^\d{5}$/.test(c)) location.assign("?r=" + c);
+    else $("codeErr").textContent = "큰 화면에 보이는 숫자 5개를 넣어 주세요";
+  };
+}
