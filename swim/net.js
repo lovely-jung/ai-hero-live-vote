@@ -140,7 +140,7 @@ export function phoneConnect(room, hello, onState, onError) {
     const teams = Object.fromEntries(m.teams.map(([k, n, name, d, ft, on, score, rank, gain]) =>
       [k, { n, name, d, v: 0, ft, in: !!on, on: true, bot: false, score, rank, gain }]));
     if (!teams[id]) { join(); if (m.full.includes(id)) onError("full"); return; }
-    onState(logic.viewFor({ ...m, teams }, id));
+    onState({ ...logic.viewFor({ ...m, teams }, id), teams: Object.values(teams).map(({ n, name, d, ft, in: racing, rank }) => ({ n, name, d, ft, in: racing, rank, on: true })) });
   };
   channel(room, "phone", hear).then((c) => { ch = c; if (closed) c.close(); });
   const quick = setInterval(() => { if (last || closed) clearInterval(quick); else join(); }, 700);

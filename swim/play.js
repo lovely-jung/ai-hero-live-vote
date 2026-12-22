@@ -1,15 +1,30 @@
-import { $, color, secret, store, phoneConnect, stayAwake, sec } from "./net.js";
+import { $, color, secret, store, phoneConnect, stayAwake, sec } from "./net.js?v=3";
+import { makePool } from "./pool.js?v=3";
 
 export function start(room) {
   $("play").hidden = false;
   stayAwake();
   let view = null, d = 0, v = 0, round = -1, dead = false, laps = 0, closed = "";
+  const marks = new Map(); // number -> what my pool is showing
+  const see = (s) => {
+    const at = performance.now(), fresh = s.round !== view?.round || s.phase !== "race";
+    for (const t of s.teams) {
+      const m = marks.get(t.n);
+      if (!m || fresh) marks.set(t.n, { x: t.d, d: t.d, v: 0, at, ft: t.ft });
+      else {
+        const gap = (at - m.at) / 1000;
+        if (t.d > m.d && gap > 0.1) m.v += (Math.min((t.d - m.d) / gap, 5.8) - m.v) * 0.6; else if (gap > 0.5) m.v *= 0.4;
+        Object.assign(m, { d: t.d, at, ft: t.ft });
+      }
+    }
+  };
+  const pool = makePool($("sea"));
   const buzz = (p) => { try { navigator.vibrate?.(p); } catch { /* unsupported */ } };
 
   const hello = { id: secret("swim:id"), name: "" };
   let net = { progress() {}, now: () => Date.now(), close() {} };
   const enter = () => { net.close(); net = phoneConnect(room, hello, (s) => {
-    view = s; closed = "";
+    see(s); view = s; closed = "";
     if (!s.me) return;
     if (s.phase !== "race") { d = 0; round = -1; }
     else if (round !== s.round) { round = s.round; d = s.me.d; laps = Math.floor(d / 50); }
@@ -81,6 +96,13 @@ export function start(room) {
     }
     count(now);
     draw(t);
+    const on = view?.phase === "race";
+    if ($("sea").hidden === on) { $("sea").hidden = !on; $("play").classList.toggle("race", on); }
+    if (on) {
+      const own = view.me?.in && marks.get(view.me.n);
+      if (own && !own.ft) Object.assign(own, { d, v, at: t }); // my own swimmer answers at once
+      pool.draw({ teams: view.teams.filter((x) => x.in).sort((a, b) => a.n - b.n), dist: view.dist, marks, t, dt, me: view.me?.n, minLane: $("sea").clientWidth > 700 ? 17 : 26 });
+    }
   };
   requestAnimationFrame(frame);
 
@@ -120,7 +142,7 @@ export function start(room) {
   };
 
   const drawKeys = (t) => {
-    const s = Math.min(W * 0.32, H * 0.5, 230), gap = s * 0.25, y = H * 0.52 - s / 2, next = turn === "ArrowLeft" ? "ArrowRight" : "ArrowLeft";
+    const low = H < 230, s = low ? H * 0.78 : Math.min(W * 0.32, H * 0.5, 230), gap = low ? Math.min(W * 0.4, 460) : s * 0.25, y = low ? H * 0.08 : H * 0.52 - s / 2, next = turn === "ArrowLeft" ? "ArrowRight" : "ArrowLeft";
     g.clearRect(0, 0, W, H); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
     [["ArrowLeft", -1], ["ArrowRight", 1]].forEach(([k, side]) => {
       const x = W / 2 + side * (s + gap) / 2, down = t - flash[k] < 90 ? s * 0.06 : 0;
@@ -129,10 +151,10 @@ export function start(room) {
       g.fillStyle = "#053f56"; g.beginPath();
       g.moveTo(x + side * s * 0.26, y + down + s / 2); g.lineTo(x - side * s * 0.16, y + down + s * 0.24); g.lineTo(x - side * s * 0.16, y + down + s * 0.76); g.fill();
     });
-    const w = Math.min(W * 0.8, 620), x = (W - w) / 2, by = H * 0.12;
+    const w = low ? gap * 0.8 : Math.min(W * 0.8, 620), x = (W - w) / 2, by = low ? H * 0.36 : H * 0.12;
     g.fillStyle = "#ffffff26"; g.beginPath(); g.roundRect(x, by - 12, w, 24, 12); g.fill();
     g.fillStyle = v > 4 ? "#ff4f3a" : "#ffd84a"; g.beginPath(); g.roundRect(x, by - 12, Math.max(24, w * Math.min(v / 5.25, 1)), 24, 12); g.fill();
-    g.fillStyle = "#fff"; g.font = "24px Jua,sans-serif"; g.fillText("속도 " + v.toFixed(1), W / 2, H * 0.92);
+    g.fillStyle = "#fff"; g.font = "24px Jua,sans-serif"; g.fillText("속도 " + v.toFixed(1), W / 2, low ? H * 0.68 : H * 0.92);
   };
 
   const text = () => {
