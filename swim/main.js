@@ -1,8 +1,8 @@
 import { $ } from "./net.js";
 const q = new URLSearchParams(location.search);
 const room = q.get("r");
-if (q.has("host")) (await import("./host.js")).start();
-else if (/^\d{5}$/.test(room ?? "")) (await import("./play.js")).start(room);
+if (q.has("host")) (await import("./host.js?v=2")).start();
+else if (/^\d{5}$/.test(room ?? "")) (await import("./play.js?v=2")).start(room);
 else {
   $("home").hidden = false;
   $("goHost").onclick = () => location.assign("?host");

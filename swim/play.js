@@ -48,6 +48,16 @@ export function start(room) {
   $("play").addEventListener("touchmove", (e) => $("pick").contains(e.target) || e.preventDefault(), { passive: false });
   $("play").addEventListener("contextmenu", (e) => e.preventDefault());
 
+  // ── keyboard: left and right in turn, as fast as you can; holding a key does nothing ──
+  let keys = matchMedia("(pointer:fine)").matches, turn = "", hits = [], flash = { ArrowLeft: 0, ArrowRight: 0 };
+  addEventListener("keydown", (e) => {
+    if (!(e.key in flash) || !$("pick").hidden) return;
+    e.preventDefault(); keys = true;
+    if (e.repeat || e.key === turn) return;
+    turn = e.key; const t = performance.now(); flash[turn] = t; hits.push(t);
+  });
+  cv.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") keys = false; });
+
   let sent = 0;
   const frame = (t) => {
     requestAnimationFrame(frame);
@@ -56,7 +66,8 @@ export function start(room) {
     // Back-and-forth scribbles cancel out here, because the turn is signed.
     spin += (turned / (2 * Math.PI) / dt - spin) * Math.min(1, dt * 7); turned = 0;
     if (finger === null) size *= 1 - Math.min(1, dt * 3);
-    const goal = 1.5 * Math.min(Math.abs(spin), 3.5) * (0.35 + 0.65 * size);
+    hits = hits.filter((h) => t - h < 800);
+    const goal = keys ? Math.min(hits.length / 0.8 * 0.48, 5.25) : 1.5 * Math.min(Math.abs(spin), 3.5) * (0.35 + 0.65 * size);
     v += (goal - v) * Math.min(1, dt * 4);
 
     const racing = view?.phase === "race" && view.me?.in && !view.me.ft, now = net.now();
@@ -85,6 +96,7 @@ export function start(room) {
 
   const draw = (t) => {
     if (R < 10) return;
+    if (keys) return drawKeys(t);
     g.clearRect(0, 0, W, H); g.save(); g.translate(W / 2, H / 2); g.lineCap = "round";
     g.strokeStyle = "#ffffff1c"; g.lineWidth = 3;
     for (let i = 1; i < 5; i++) { g.beginPath(); g.arc(0, 0, R * (0.3 + i * 0.42) + Math.sin(t / 700 + i) * 4, 0, 7); g.stroke(); }
@@ -107,6 +119,22 @@ export function start(room) {
     g.restore();
   };
 
+  const drawKeys = (t) => {
+    const s = Math.min(W * 0.32, H * 0.5, 230), gap = s * 0.25, y = H * 0.52 - s / 2, next = turn === "ArrowLeft" ? "ArrowRight" : "ArrowLeft";
+    g.clearRect(0, 0, W, H); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+    [["ArrowLeft", -1], ["ArrowRight", 1]].forEach(([k, side]) => {
+      const x = W / 2 + side * (s + gap) / 2, down = t - flash[k] < 90 ? s * 0.06 : 0;
+      g.fillStyle = "#04303f"; g.beginPath(); g.roundRect(x - s / 2, y + s * 0.08, s, s, s * 0.16); g.fill();
+      g.fillStyle = k === next ? "#ffd84a" : "#e9f9fb"; g.beginPath(); g.roundRect(x - s / 2, y + down, s, s, s * 0.16); g.fill();
+      g.fillStyle = "#053f56"; g.beginPath();
+      g.moveTo(x + side * s * 0.26, y + down + s / 2); g.lineTo(x - side * s * 0.16, y + down + s * 0.24); g.lineTo(x - side * s * 0.16, y + down + s * 0.76); g.fill();
+    });
+    const w = Math.min(W * 0.8, 620), x = (W - w) / 2, by = H * 0.12;
+    g.fillStyle = "#ffffff26"; g.beginPath(); g.roundRect(x, by - 12, w, 24, 12); g.fill();
+    g.fillStyle = v > 4 ? "#ff4f3a" : "#ffd84a"; g.beginPath(); g.roundRect(x, by - 12, Math.max(24, w * Math.min(v / 5.25, 1)), 24, 12); g.fill();
+    g.fillStyle = "#fff"; g.font = "24px Jua,sans-serif"; g.fillText("속도 " + v.toFixed(1), W / 2, H * 0.92);
+  };
+
   const text = () => {
     const s = view, m = s?.me;
     if (closed || !m) { $("me").textContent = ""; $("chg").hidden = true; $("big").textContent = closed || "들어가는 중"; $("small").textContent = `방 번호 ${room}`; $("track").hidden = true; return; }
@@ -120,12 +148,12 @@ export function start(room) {
       const left = Math.max(0, s.dist - d);
       big = Math.ceil(left) + "m 남았어요"; small = m.rank ? `지금 ${m.rank}등 / ${s.total}명` : "";
       const near = laps > 0 && d % 50 < 8 && d < s.dist;
-      tip = s.relay && near ? "교대! 다음 친구에게 폰을 넘겨요" : near ? "턴! 계속 돌려요" : finger === null ? "손가락으로 동그라미를 그려요" : size < 0.7 ? "점선만큼 더 크게!" : Math.abs(spin) < 1 ? "더 빠르게 빙글빙글!" : "좋아요, 그대로 쭉!";
+      tip = s.relay && near ? "교대! 다음 친구에게 폰을 넘겨요" : near ? "턴! 계속 돌려요" : keys ? (s.dist - d < 25 ? "막판 스퍼트! 더 빨리!" : v > 4 ? "엄청 빨라요!" : v < 1.5 ? "← → 를 번갈아 눌러요" : "더 빨리! 번갈아 번갈아!") : finger === null ? "손가락으로 동그라미를 그려요" : size < 0.7 ? "점선만큼 더 크게!" : Math.abs(spin) < 1 ? "더 빠르게 빙글빙글!" : "좋아요, 그대로 쭉!";
       $("mine").style.left = (d / s.dist) * 100 + "%"; $("lead").style.left = (Math.max(s.lead, d) / s.dist) * 100 + "%";
     } else if (racing) { big = `${m.rank}등으로 도착!`; small = sec(m.ft); tip = "큰 화면에서 친구들을 응원해요"; $("mine").style.left = "100%"; }
-    else if (s.phase === "race") { big = "지금은 경기 중"; small = "다음 경기부터 함께해요"; tip = "그동안 동그라미를 연습해 보세요"; }
+    else if (s.phase === "race") { big = "지금은 경기 중"; small = "다음 경기부터 함께해요"; tip = "그동안 연습해 보세요"; }
     else if (s.phase === "done" && m.rank) { big = `${m.rank}등!`; small = (m.ft ? sec(m.ft) : "완주 못 했어요") + ` · ${m.gain}점 얻었어요`; tip = "다음 경기를 기다려요"; }
-    else { big = "준비 완료!"; small = `${s.dist}m 경주${s.relay ? " · 50m마다 교대" : ""}`; tip = "시작 전까지 동그라미를 연습해 보세요"; }
+    else { big = "준비 완료!"; small = `${s.dist}m 경주${s.relay ? " · 50m마다 교대" : ""}`; tip = keys ? "← → 를 번갈아 빠르게 눌러 연습해 보세요" : "시작 전까지 동그라미를 연습해 보세요"; }
     $("big").textContent = big; $("small").textContent = small; $("tip").textContent = tip;
   };
 

@@ -37,7 +37,7 @@ export function start() {
   let capsKey = "";
   const lobby = () => {
     const list = [...view.teams].sort((a, b) => a.n - b.n), on = list.filter((t) => t.on).length;
-    $("count").textContent = on ? `${on}명이 물에 들어왔어요` : "폰으로 QR을 찍으면 여기에 나타나요";
+    $("count").textContent = on ? `${on}명이 물에 들어왔어요` : "방 번호로 들어오면 여기에 나타나요";
     const key = list.map((t) => t.n + t.name + t.on).join();
     if (key !== capsKey) {
       capsKey = key; $("teams").classList.toggle("many", list.length > 14);
@@ -91,7 +91,7 @@ export function start() {
     o.connect(a).connect(ac.destination); o.start(t); o.stop(t + len);
   };
   const sound = {
-    tick: () => beep(440, 0.2), go: () => beep(980, 0.7, "square", 0, 0.14),
+    tick: () => beep(440, 0.2), drum: (odd) => beep(odd ? 95 : 70, 0.16, "sine", 0, 0.7), go: () => beep(980, 0.7, "square", 0, 0.14),
     touch: () => { beep(660, 0.15); beep(990, 0.25, "triangle", 0.1); },
     end: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.4, "triangle", i * 0.14)),
   };
@@ -149,7 +149,7 @@ export function start() {
     g.fillText(team.n, x + dir * s * 0.3, y + s * 0.04);
   };
 
-  let key = "", last = 0, shown = "", tick = 0;
+  let key = "", last = 0, shown = "", drumAt = 0, odd = false;
   const frame = (t) => {
     requestAnimationFrame(frame);
     const dt = Math.min((t - last) / 1000, 0.1); last = t;
@@ -161,6 +161,8 @@ export function start() {
 
     const teams = view.teams.filter((x) => x.in).sort((a, b) => a.n - b.n);
     if (!teams.length) return;
+    // The drum speeds up as the leader nears the wall.
+    if (left0 < 0 && t > drumAt) { odd = !odd; sound.drum(odd); drumAt = t + 480 - 270 * Math.max(...teams.map((x) => x.d)) / view.dist; }
     const area = W - $("board").offsetWidth, pools = teams.length > 20 ? 2 : 1, per = Math.ceil(teams.length / pools);
     const left = 26, top = 24, poolW = (area - left * (pools + 1)) / pools, laneH = Math.min((H - top * 2) / per, 120);
     const k = [W, H, area, teams.length].join();
