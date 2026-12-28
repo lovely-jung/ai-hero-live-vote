@@ -1,5 +1,5 @@
-import { $, color, secret, store, phoneConnect, stayAwake, sec } from "./net.js?v=3";
-import { makePool } from "./pool.js?v=3";
+import { $, color, secret, store, phoneConnect, stayAwake, sec } from "./net.js?v=4";
+import { makePool } from "./pool.js?v=4";
 
 export function start(room) {
   $("play").hidden = false;
@@ -41,7 +41,7 @@ export function start(room) {
   let W = 0, H = 0, R = 0, finger = null, ang = null, spin = 0, size = 0, last = 0, trail = [];
   new ResizeObserver(() => {
     const b = $("padBox").getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2);
-    W = b.width; H = b.height; R = Math.min(W, H) * 0.36;
+    W = b.width; H = b.height; R = Math.min(Math.min(W, H) * 0.36, 190); // a big tablet should not need a bigger arm
     cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0);
   }).observe($("padBox"));
 
@@ -64,14 +64,19 @@ export function start(room) {
   $("play").addEventListener("contextmenu", (e) => e.preventDefault());
 
   // ── keyboard: left and right in turn, as fast as you can; holding a key does nothing ──
-  let keys = matchMedia("(pointer:fine)").matches, turn = "", hits = [], flash = { ArrowLeft: 0, ArrowRight: 0 };
+  // Phones and tablets always draw circles, even with a pen or a keyboard cover attached.
+  // Android tablets may call themselves plain Linux and iPads a Mac, so touch decides.
+  const handheld = navigator.maxTouchPoints > 0 && !/Windows|CrOS/.test(navigator.userAgent);
+  let keys = false, turn = "", hits = [], flash = { ArrowLeft: 0, ArrowRight: 0 };
+  const setKeys = (on) => { keys = on && !handheld; $("play").classList.toggle("keys", keys); };
+  setKeys(matchMedia("(pointer:fine)").matches);
   addEventListener("keydown", (e) => {
-    if (!(e.key in flash) || !$("pick").hidden) return;
-    e.preventDefault(); keys = true;
+    if (handheld || !(e.key in flash) || !$("pick").hidden) return;
+    e.preventDefault(); if (!keys) setKeys(true);
     if (e.repeat || e.key === turn) return;
     turn = e.key; const t = performance.now(); flash[turn] = t; hits.push(t);
   });
-  cv.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") keys = false; });
+  cv.addEventListener("pointerdown", (e) => { if (keys && e.pointerType !== "mouse") setKeys(false); });
 
   let sent = 0;
   const frame = (t) => {
@@ -112,7 +117,7 @@ export function start(room) {
     const s = left > 3000 ? "준비" : left > 0 ? String(Math.ceil(left / 1000)) : left > -700 && left < 0 ? "출발!" : "";
     if (s === shown) return;
     shown = s; $("pcd").hidden = !s; $("pcd").textContent = s;
-    $("pcd").style.fontSize = s.length > 1 ? "26vw" : "";
+    $("pcd").style.fontSize = s.length > 1 ? "min(26vw,50vh)" : "";
     if (s) buzz(s === "출발!" ? 200 : 40);
   };
 
@@ -170,7 +175,7 @@ export function start(room) {
       const left = Math.max(0, s.dist - d);
       big = Math.ceil(left) + "m 남았어요"; small = m.rank ? `지금 ${m.rank}등 / ${s.total}명` : "";
       const near = laps > 0 && d % 50 < 8 && d < s.dist;
-      tip = s.relay && near ? "교대! 다음 친구에게 폰을 넘겨요" : near ? "턴! 계속 돌려요" : keys ? (s.dist - d < 25 ? "막판 스퍼트! 더 빨리!" : v > 4 ? "엄청 빨라요!" : v < 1.5 ? "← → 를 번갈아 눌러요" : "더 빨리! 번갈아 번갈아!") : finger === null ? "손가락으로 동그라미를 그려요" : size < 0.7 ? "점선만큼 더 크게!" : Math.abs(spin) < 1 ? "더 빠르게 빙글빙글!" : "좋아요, 그대로 쭉!";
+      tip = s.relay && near ? "교대! 다음 친구에게 넘겨요" : near ? "턴! 계속 돌려요" : keys ? (s.dist - d < 25 ? "막판 스퍼트! 더 빨리!" : v > 4 ? "엄청 빨라요!" : v < 1.5 ? "← → 를 번갈아 눌러요" : "더 빨리! 번갈아 번갈아!") : finger === null ? "손가락으로 동그라미를 그려요" : size < 0.7 ? "점선만큼 더 크게!" : Math.abs(spin) < 1 ? "더 빠르게 빙글빙글!" : "좋아요, 그대로 쭉!";
       $("mine").style.left = (d / s.dist) * 100 + "%"; $("lead").style.left = (Math.max(s.lead, d) / s.dist) * 100 + "%";
     } else if (racing) { big = `${m.rank}등으로 도착!`; small = sec(m.ft); tip = "큰 화면에서 친구들을 응원해요"; $("mine").style.left = "100%"; }
     else if (s.phase === "race") { big = "지금은 경기 중"; small = "다음 경기부터 함께해요"; tip = "그동안 연습해 보세요"; }

@@ -1,5 +1,5 @@
-import { $, color, store, hostConnect, stayAwake, sec } from "./net.js?v=3";
-import { makePool } from "./pool.js?v=3";
+import { $, color, store, hostConnect, stayAwake, sec } from "./net.js?v=4";
+import { makePool } from "./pool.js?v=4";
 
 export function start() {
   $("host").hidden = false;

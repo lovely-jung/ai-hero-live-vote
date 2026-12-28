@@ -1,4 +1,4 @@
-import { color, sec } from "./net.js?v=3";
+import { color, sec } from "./net.js?v=4";
 
 /** The pool with its swimmers, shared by the big screen and the student screens. */
 export function makePool(cv) {
