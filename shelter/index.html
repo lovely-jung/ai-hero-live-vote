@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>스마트 보호소 연구실</title>
+<meta name="description" content="로그인 없이 하는 불빛 코딩, 긴급 출동 게임, 보호소 꾸미기">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#25324a;--paper:#fff8ea;--night:#1f2b45;--night2:#2c3c5e;--line:#e6d9bd;--go:#e2553d;--ok:#1f8a5b;--soft:#6b6454;--f:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--paper);color:var(--ink);font:19px/1.45 var(--f);-webkit-text-size-adjust:100%;touch-action:manipulation;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0;font-weight:400}button,input{font:inherit;color:inherit}
+button{border:0;border-radius:14px;background:#fff;box-shadow:0 0 0 2px var(--line);padding:10px 18px;min-height:50px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid #4d8df0;outline-offset:2px}
+button[aria-pressed=true]{background:var(--night);color:#fff;box-shadow:none}
+.go{background:var(--go);color:#fff;box-shadow:none;font-size:24px;padding:12px 30px}
+.go:disabled{opacity:.45}
+header{background:var(--night);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px}
+header h1{font-size:24px;flex:1;white-space:nowrap}header button{color:var(--ink);box-shadow:none;min-height:44px;padding:6px 14px}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+#home h2{font-size:clamp(28px,5vw,44px);line-height:1.2;margin:8px 0 18px}
+.menu{display:grid;gap:14px}
+.menu button{display:grid;grid-template-columns:84px 1fr auto;gap:16px;align-items:center;text-align:left;padding:16px 20px;border-radius:20px}
+.menu i{font-style:normal;font-size:60px;line-height:1}.menu b{display:block;font-weight:400;font-size:28px}.menu span{color:var(--soft)}.menu em{font-style:normal;color:var(--ok)}
+/* coding */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{padding:6px 12px;font-size:28px;line-height:1.2}.tabs .done::after{content:"✓";font-size:18px;color:var(--ok);margin-left:4px}.tabs [aria-pressed=true].done::after{color:#8ff0c2}
+.lab{display:grid;grid-template-columns:minmax(260px,38%) 1fr;gap:18px}
+.stage{background:var(--night);color:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;min-height:380px}
+.pet{font-size:92px;line-height:1.1}
+.bulbs{display:flex;gap:24px;align-items:flex-end}.bulbs div{display:grid;gap:8px;justify-items:center}
+.bulb{width:96px;height:96px;border-radius:50%;background:#111a2c;border:4px solid #56668a}
+.block{background:#fff;border-radius:20px;box-shadow:0 0 0 2px var(--line);padding:16px;display:grid;gap:12px;align-content:start}
+.if{background:#f3a321;color:#3a2500;border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:22px}
+.if button{min-width:46px;min-height:46px;padding:4px 10px;font-size:24px;box-shadow:none;color:var(--ink)}.if button[aria-pressed=true]{color:#fff}
+.pin{display:grid;grid-template-columns:104px 50px 1fr 50px 58px;gap:8px;align-items:center;background:#eef4ea;border-radius:14px;padding:8px 10px;margin-left:18px}
+.pin button{padding:0;font-size:26px}.pin output{text-align:right;font-size:24px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--c);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#msg{min-height:2.9em;font-size:21px}
+/* rescue */
+#rescue{text-align:center}
+.hud{display:flex;justify-content:space-between;font-size:26px;margin-bottom:10px}
+.bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--go);width:100%}
+.card{background:#fff;border-radius:24px;box-shadow:0 0 0 2px var(--line);margin:16px 0;padding:20px;min-height:260px;display:grid;place-content:center;gap:8px;justify-items:center}
+.card p{font-size:clamp(24px,4.2vw,36px);line-height:1.3}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.trio button{min-height:112px;font-size:clamp(22px,3.6vw,32px);line-height:1.2;box-shadow:none;border-radius:20px;color:#fff}
+.trio small{display:block;font-size:.62em}
+#say{min-height:3em;margin-top:12px;font-size:21px}
+/* decorate */
+.deco{display:grid;grid-template-columns:1fr minmax(250px,32%);gap:16px}
+#room{width:100%;aspect-ratio:4/3;border-radius:20px;touch-action:none;display:block;background:#ddd}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}.pal button{padding:0;font-size:34px;min-height:56px}
+.side{display:grid;gap:12px;align-content:start}
+.side input{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.note{color:var(--soft);font-size:17px}
+@media(max-width:820px){.lab,.deco{grid-template-columns:1fr}.stage{min-height:0}.pet{font-size:70px}.pin{margin-left:0;grid-template-columns:86px 46px 1fr 46px 50px}}
+@media(max-width:480px){.pin{grid-template-columns:86px 1fr 50px}.pin button{display:none}header h1{font-size:20px}.menu button{grid-template-columns:58px 1fr;padding:14px}.menu i{font-size:44px}.menu em{grid-column:2}}
+</style></head><body>
+<header><h1>스마트 보호소 연구실</h1><button id="toHome" hidden>처음으로</button></header>
+<main id="home"><h2>오늘은 무엇부터 해 볼까요?</h2><div class="menu">
+<button data-go="code"><i>💡</i><div><b>1. 불빛 코딩</b><span>동물마다 다른 불이 켜지게 코드를 완성해요</span></div><em id="p1"></em></button>
+<button data-go="rescue"><i>🚨</i><div><b>2. 긴급 출동</b><span>60초 동안 동물 상태를 보고 알맞은 불을 켜요</span></div><em id="p2"></em></button>
+<button data-go="deco"><i>🏠</i><div><b>3. 우리 보호소 꾸미기</b><span>동물이 편안한 보호소를 만들고 그림으로 저장해요</span></div><em></em></button>
+</div></main>
+
+<main id="code" hidden>
+<div class="tabs" id="tabs" role="group" aria-label="동물 고르기"></div>
+<div class="lab"><div class="stage"><div class="pet" id="pet"></div><p id="ai"></p>
+<div class="bulbs"><div><div class="bulb" id="want"></div>목표 색</div><div><div class="bulb" id="led"></div>내 LED</div></div></div>
+<div class="block">
+<div class="if"><span>만약 신호 =</span><span id="keys" class="row"></span><span>이라면</span></div>
+<div id="pins"></div>
+<div class="row"><button class="go" id="up">업로드</button><button id="hint">색 숫자 보기</button></div>
+<p id="msg" role="status"></p></div></div></main>
+
+<main id="rescue" hidden>
+<div class="hud"><span id="time">60초</span><span id="score">0점</span></div><div class="bar"><i id="tb"></i></div>
+<div class="card" id="card"></div>
+<div class="trio" id="trio"><button data-a="r" style="background:#c9302c">빨강<small>위급, 바로 도와줘요</small></button><button data-a="y" style="background:#f5c518;color:#3a2f00">노랑<small>주의, 잘 지켜봐요</small></button><button data-a="g" style="background:#1f7a4d">초록<small>안정, 편안해요</small></button></div>
+<p id="say" role="status"></p></main>
+
+<main id="deco" hidden><div class="deco"><div><canvas id="room" width="1200" height="900" aria-label="꾸미는 보호소 방"></canvas>
+<p class="note">물건을 누르면 방에 들어가요. 손가락으로 끌어서 옮겨요.</p></div>
+<div class="side"><div class="pal" id="pal"></div>
+<div class="row"><button id="big">크게</button><button id="small">작게</button><button id="del">빼기</button></div>
+<div class="row" id="lights" role="group" aria-label="방 불빛"></div>
+<label>보호소 이름<input id="nm" maxlength="14" placeholder="예: 포근포근 보호소"></label>
+<label>꼭 필요한 이유<input id="why" maxlength="34" placeholder="예: 숨을 곳이 있으면 덜 무서워요"></label>
+<button class="go" id="save">그림으로 저장</button><p class="note" id="sv" role="status"></p></div></div></main>
+<script>
+const $=i=>document.getElementById(i),rgb=a=>`rgb(${a.join()})`,pick=a=>a[Math.floor(Math.random()*a.length)];
+const A=[["🐶","강아지","a",[165,42,42]],["🐱","고양이","b",[255,255,0]],["🐢","거북이","c",[0,0,255]],["🦜","앵무새","d",[255,69,0]],["🦎","도마뱀","e",[173,255,0]],["🐹","햄스터","f",[255,193,203]],["🦔","고슴도치","g",[238,130,238]]].map(([e,n,k,c])=>({e,n,k,c}));
+const st={get(k,d){try{return JSON.parse(localStorage.getItem("shelter:"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("shelter:"+k,JSON.stringify(v))}catch{}}};
+let done=st.get("done",{}),best=st.get("best",0);
+function go(id){for(const m of ["home","code","rescue","deco"])$(m).hidden=m!==id;$("toHome").hidden=id==="home";stop();
+ if(id==="home"){const n=Object.keys(done).length;$("p1").textContent=n?`${n}/7 성공`:"";$("p2").textContent=best?`최고 ${best}점`:""}
+ if(id==="code")show(cur);if(id==="rescue")ready();if(id==="deco")draw();scrollTo(0,0)}
+$("toHome").onclick=()=>go("home");document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* 1. coding */
+let cur=0,key="",val=[0,0,0];
+A.forEach((a,i)=>{const b=document.createElement("button");b.textContent=a.e;b.setAttribute("aria-label",a.n);b.onclick=()=>show(i);$("tabs").append(b)});
+[...A.map(a=>a.k),"A"].forEach(k=>{const b=document.createElement("button");b.textContent=k;b.onclick=()=>{key=k;keysUI()};$("keys").append(b)});
+[["9번 빨강","#d8342c"],["10번 초록","#1f8a5b"],["11번 파랑","#2b62d9"]].forEach(([t,c],i)=>{const d=document.createElement("div");d.className="pin";d.style.cssText=`--c:${c};margin-bottom:8px`;
+ d.innerHTML=`<span style="color:${c}">${t}</span><button aria-label="${t} 줄이기">−</button><input type="range" min="0" max="255" aria-label="${t} 밝기"><button aria-label="${t} 늘리기">+</button><output></output>`;
+ const [m,p]=d.querySelectorAll("button"),r=d.querySelector("input");const s=v=>{val[i]=Math.max(0,Math.min(255,v));r.value=val[i];d.querySelector("output").textContent=val[i]};
+ r.oninput=()=>s(+r.value);m.onclick=()=>s(val[i]-1);p.onclick=()=>s(val[i]+1);d.set=s;$("pins").append(d)});
+const keysUI=()=>[...$("keys").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===key));
+const lamp=(el,c)=>{el.style.background=c?rgb(c):"";el.style.boxShadow=c?`0 0 44px 8px ${rgb(c)}`:""};
+const tabsUI=()=>[...$("tabs").children].forEach((b,i)=>{b.setAttribute("aria-pressed",i===cur);b.classList.toggle("done",!!done[A[i].k])});
+function show(i){cur=i;const a=A[i],d=done[a.k];key=d?a.k:"";keysUI();[...$("pins").children].forEach((p,j)=>p.set(d?d[j]:0));$("pet").textContent=a.e;$("ai").textContent=`AI: "${a.n}예요!" → 신호 ${a.k} 보냄`;lamp($("want"),a.c);lamp($("led"),d);tabsUI();
+ $("msg").textContent=d?"이미 성공한 동물이에요. 숫자를 바꿔 다른 색도 만들어 봐요.":"신호 글자를 고르고, 목표 색과 비슷해지게 숫자를 맞춰요."}
+$("hint").onclick=()=>{const c=A[cur].c;$("msg").textContent=`색 숫자: 빨강 ${c[0]}, 초록 ${c[1]}, 파랑 ${c[2]}`};
+$("up").onclick=()=>{const a=A[cur],m=$("msg");
+ if(!key){m.textContent="신호 글자를 먼저 골라요.";return}
+ if(key!==a.k){lamp($("led"),null);m.textContent=key==="A"?"불이 안 켜져요. 아두이노는 대문자 A와 소문자 a를 다른 글자로 봐요.":`불이 안 켜져요. AI가 보낸 글자는 ${a.k}인데 코드는 ${key}를 기다려요.`;return}
+ lamp($("led"),val.some(x=>x)?val:null);
+ const df=val.map((x,i)=>x-a.c[i]),w=df.reduce((q,x,i)=>Math.abs(x)>Math.abs(df[q])?i:q,0),N=["빨강","초록","파랑"];
+ if(Math.abs(df[w])<=25){done[a.k]=[...val];st.set("done",done);tabsUI();const n=Object.keys(done).length;
+  if(n===7)m.textContent="🎉 일곱 동물 모두 성공! 스마트 보호소 인증! 이 화면을 캡처해서 올려요.";
+  else{m.textContent=`성공! ${a.n} 불빛이 켜졌어요. (${n}/7) `;const b=document.createElement("button");b.textContent="다음 동물";b.onclick=()=>{let i=cur;do i=(i+1)%7;while(done[A[i].k]);show(i)};m.append(b)}}
+ else m.textContent=`불은 켜졌는데 색이 달라요. ${N[w]}을 ${df[w]>0?"줄여":"늘려"} 볼까요?`};
+
+/* 2. rescue: rules from lessons 2 and 4 */
+const Q=[["🐶","크게 다쳐서 피가 나요","r","다친 동물은 바로 도와야 해요."],["🐱","숨쉬기 힘들어해요","r","숨쉬기 힘들면 가장 급한 신호예요."],["🦔","몸이 차갑고 움직이지 않아요","r","고슴도치가 추워서 겨울잠에 빠지면 아주 위험해요."],["🐢","방의 조명이 고장 나서 몸이 차가워요","r","거북이는 스스로 체온을 만들기 어려워요."],["🦜","방에 연기가 들어왔어요","r","새는 연기에 매우 약해요."],
+["🐶","오늘 밥을 안 먹었어요","y","아직 급하지는 않지만 잘 지켜봐야 해요."],["🐹","평소보다 덜 움직여요","y","평소와 다르면 주의해서 봐요."],["🐱","낯선 소리에 불안해해요","y","고양이는 귀가 예민해요. 조용하게 해 줘요."],["🦔","가시를 세우고 있어요","y","\"나 지금 무서워요\"라는 뜻이에요."],["🦜","장난감이 없어 심심해해요","y","앵무새는 심심하면 스트레스를 받아요."],["🦎","방이 조금 건조해졌어요","y","너무 건조하면 허물을 벗기 힘들어요. 물을 뿌려 줘요."],
+["🐶","방 온도 23도, 잘 먹고 잘 놀아요","g","강아지는 21~25도가 편해요."],["🐱","높은 곳에서 편하게 쉬어요","g","고양이는 높은 곳에서 안심해요."],["🐹","깔짚 속에서 푹 자고 있어요","g","햄스터는 파고 숨는 걸 좋아해요."],["🐢","낮 온도 30도, 햇볕 자리에서 쉬어요","g","거북이는 낮에 28~32도가 좋아요."],["🦜","방 온도 25도, 신나게 놀아요","g","앵무새는 24~26도를 좋아해요."],["🦔","방 온도 24도, 잘 먹고 있어요","g","고슴도치는 23~26도가 좋아요."]];
+let T=0,end=0,pts=0,combo=0,q=null,bag=[],lock=false,wrong=[],wait=0;
+const btns=[...$("trio").children];
+function stop(){clearInterval(T);clearTimeout(wait);T=0}
+function hud(){$("score").textContent=pts+"점"+(combo>2?` · ${combo}연속!`:"")}
+function ready(){stop();lock=true;btns.forEach(b=>b.disabled=true);pts=combo=0;hud();$("time").textContent="60초";$("tb").style.width="100%";$("say").textContent="";
+ $("card").innerHTML='<div class="pet">🚨</div><p>동물의 상태를 읽고<br>알맞은 불을 켜요</p>';const b=document.createElement("button");b.className="go";b.textContent="출동!";b.onclick=begin;$("card").append(b)}
+function begin(){wrong=[];bag=[];end=Date.now()+60000;btns.forEach(b=>b.disabled=false);next();T=setInterval(()=>{const l=Math.max(0,end-Date.now());$("time").textContent=Math.ceil(l/1000)+"초";$("tb").style.width=l/600+"%";if(!l)over()},100)}
+function next(){if(!T&&Date.now()>=end)return;if(!bag.length)bag=[...Q].sort(()=>Math.random()-.5);q=bag.pop();lock=false;$("card").innerHTML=`<div class="pet">${q[0]}</div><p>${q[1]}</p>`}
+btns.forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const ok=b.dataset.a===q[2];if(ok){combo++;pts+=10+(combo>2?5:0);$("say").textContent="맞아요! "+q[3]}else{combo=0;wrong.push(q);$("say").textContent=`${{r:"빨강",y:"노랑",g:"초록"}[q[2]]}이에요. ${q[3]}`}hud();wait=setTimeout(next,ok?700:1900)});
+function over(){stop();lock=true;btns.forEach(b=>b.disabled=true);const nw=pts>best;if(nw){best=pts;st.set("best",best)}
+ $("card").innerHTML=`<div class="pet">${pts>=200?"🏆":"🐾"}</div><p>${pts}점${nw?" · 새 기록!":` · 최고 ${best}점`}</p>`;$("say").textContent=wrong.length?`다시 볼 동물: ${wrong[0][0]} ${wrong[0][1]} → ${wrong[0][3]}`:"하나도 안 틀렸어요!";
+ const b=document.createElement("button");b.className="go";b.textContent="한 번 더";b.onclick=()=>{ready();begin()};$("card").append(b)}
+
+/* 3. decorate */
+const cv=$("room"),g=cv.getContext("2d");let items=st.get("room",[]),sel=-1,light=st.get("light",0),grab=null;
+$("nm").value=st.get("nm","");$("why").value=st.get("why","");
+const L=[["밝게","#fff3cf"],["초록","#cdeed8"],["노랑","#fbe9a0"],["빨강","#f7c9c2"],["밤","#3a4a72"]];
+["🐶","🐱","🐢","🦜","🦎","🐹","🦔","🛏️","🏠","📦","🧸","⚽","🎾","🪵","🪴","🌿","💧","🥣","🦴","🐟","🌡️","💡","📷","🔔","🤖","🪟","☀️","❤️"].forEach(e=>{const b=document.createElement("button");b.textContent=e;b.setAttribute("aria-label",e+" 넣기");b.onclick=()=>{if(items.length>=40)return;items.push({e,x:300+Math.random()*600,y:380+Math.random()*330,s:130});sel=items.length-1;keep()};$("pal").append(b)});
+L.forEach(([n,c],i)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{light=i;keep()};$("lights").append(b)});
+function keep(){st.set("room",items);st.set("light",light);draw()}
+function draw(clean){const c=L[light][1],night=light===4;g.fillStyle=c;g.fillRect(0,0,1200,900);g.fillStyle=night?"#26304f":"#d9b382";g.fillRect(0,600,1200,300);g.strokeStyle=night?"#1c2540":"#c49a66";g.lineWidth=4;for(let y=660;y<900;y+=60){g.beginPath();g.moveTo(0,y);g.lineTo(1200,y);g.stroke()}
+ g.textAlign="center";g.textBaseline="middle";g.fillStyle="#1f2b45";g.beginPath();g.roundRect(150,26,900,104,26);g.fill();g.fillStyle="#fff";g.font="58px Jua,sans-serif";g.fillText($("nm").value||"우리 보호소",600,80,860);
+ items.forEach((o,i)=>{g.font=`${o.s}px sans-serif`;g.fillStyle="#000";g.fillText(o.e,o.x,o.y);if(i===sel&&clean!==true){g.strokeStyle="#2b62d9";g.lineWidth=5;g.setLineDash([14,10]);g.strokeRect(o.x-o.s*.65,o.y-o.s*.65,o.s*1.3,o.s*1.3);g.setLineDash([])}});
+ if($("why").value){g.fillStyle="#fffffff0";g.beginPath();g.roundRect(60,808,1080,72,20);g.fill();g.fillStyle="#25324a";g.font="38px Jua,sans-serif";g.fillText($("why").value,600,846,1040)}
+ [...$("lights").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===light));for(const k of ["big","small","del"])$(k).disabled=sel<0}
+const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1200/r.width,(e.clientY-r.top)*900/r.height]};
+cv.onpointerdown=e=>{const[x,y]=at(e);sel=-1;for(let i=items.length-1;i>=0;i--){const o=items[i];if(Math.abs(o.x-x)<o.s*.65&&Math.abs(o.y-y)<o.s*.65){items.push(items.splice(i,1)[0]);sel=items.length-1;grab=[o.x-x,o.y-y];try{cv.setPointerCapture(e.pointerId)}catch{}break}}draw()};
+cv.onpointermove=e=>{if(!grab||sel<0)return;const[x,y]=at(e),o=items[sel];o.x=Math.max(30,Math.min(1170,x+grab[0]));o.y=Math.max(30,Math.min(870,y+grab[1]));draw()};
+cv.onpointerup=cv.onpointercancel=()=>{if(grab){grab=null;keep()}};
+$("big").onclick=()=>{items[sel].s=Math.min(340,items[sel].s*1.2);keep()};$("small").onclick=()=>{items[sel].s=Math.max(60,items[sel].s/1.2);keep()};$("del").onclick=()=>{items.splice(sel,1);sel=-1;keep()};
+$("nm").oninput=()=>{st.set("nm",$("nm").value);draw()};$("why").oninput=()=>{st.set("why",$("why").value);draw()};
+$("save").onclick=()=>{draw(true);cv.toBlob(b=>{draw();const a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download="우리보호소.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000);$("sv").textContent="저장했어요. 패들렛에 올려요. 안 보이면 화면을 캡처해요."},"image/png")};
+document.fonts?.ready.then(()=>$("deco").hidden||draw());go("home");
+</script></body></html>
