@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>빙글빙글 수영</title>
-<meta name="description" content="큰 화면에 수영장을 띄우고, 태블릿이나 폰에 동그라미를 그려 헤엄치는 단체 게임. 최대 40명.">
+<meta name="description" content="큰 화면에 수영장을 띄우고, 폰에 동그라미를 그려 헤엄치는 단체 게임. 최대 40명.">
 <meta property="og:title" content="빙글빙글 수영">
-<meta property="og:description" content="태블릿이나 폰에 동그라미를 그려 헤엄치는 단체 수영 경주. 최대 40명.">
+<meta property="og:description" content="폰에 동그라미를 그려 헤엄치는 단체 수영 경주. 최대 40명.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230fa9c4'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='5' stroke-dasharray='9 5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <p id="net" role="status" hidden></p>
 
 <main id="home" hidden>
   <h1>빙글빙글 수영</h1>
-  <p>태블릿과 폰은 동그라미 그리기, 노트북은 ← → 번갈아 누르기</p>
+  <p>노트북은 ← → 번갈아 누르기, 폰은 동그라미 그리기</p>
+  <button id="goHost" class="go">큰 화면으로 시작하기</button>
   <form id="codeForm"><label for="code">방 번호로 참가하기</label>
     <div><input id="code" inputmode="numeric" maxlength="5" placeholder="방 번호 5자리" autocomplete="off"><button>참가</button></div>
     <p id="codeErr" role="alert"></p></form>
-  <button id="goHost">선생님용 큰 화면 열기</button>
 </main>
 
 <main id="host" hidden>
@@ -67,6 +67,6 @@
 </main>
 <script src="qrcode.js"></script>
 <script src="mqtt.min.js"></script>
-<script type="module" src="./main.js?v=4"></script>
+<script type="module" src="./main.js?v=3"></script>
 </body>
 </html>
