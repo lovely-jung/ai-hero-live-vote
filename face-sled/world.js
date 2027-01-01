@@ -89,7 +89,7 @@ function makeRacer(look, photo, pose = 'sled') {
   const tears = []; if (pose === 'cry') { head.rotation.x = .22; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const t = M('ball', '#5ab8ff', [0, 0, 0], .07); t.userData = { s, p: i / 3 }; head.add(t); tears.push(t); } }
   rig.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = !o.userData.flat; } });
   const sh = new T3.Mesh(shadowGeo, shadowMat); sh.position.y = .04;
-  const shield = new T3.Mesh(G.ball, new T3.MeshBasicMaterial({ color: '#7fe0ff', transparent: true, opacity: .32, depthWrite: false })); shield.scale.set(1.5, 1.7, 2); shield.position.y = 1.2; shield.visible = false;
+  const shield = new T3.Mesh(G.ball, new T3.MeshBasicMaterial({ color: '#7fe0ff', transparent: true, opacity: .2, depthWrite: false })); shield.scale.set(1.5, 1.7, 2); shield.position.y = 1.2; shield.visible = false;
   const fire = new T3.Group(); for (const s of [-.35, .35]) fire.add(M('cone', mat('#ff8a1f', { emissive: '#ff5a1f' }), [s, .4, -1.9], [.24, 1.3, .24], [-Math.PI / 2, 0, 0]), M('cone', mat('#ffe14f', { emissive: '#ffcf2e' }), [s, .4, -1.7], [.13, .8, .13], [-Math.PI / 2, 0, 0])); fire.visible = false;
   rig.add(shield, fire); g.add(sh, rig);
   return { g, rig, head, body, sh, shield, fire, tears, sq: 0, sqv: 0, own: [...own, top, top.map] };
