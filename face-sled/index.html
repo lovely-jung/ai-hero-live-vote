@@ -46,13 +46,13 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 
 <style>
 #tabs{display:grid;grid-template-columns:repeat(5,1fr)}#tabs button{padding-inline:4px;background:none;box-shadow:inset 0 -2px 0 var(--line);border-radius:0}#tabs [aria-selected=true]{box-shadow:inset 0 -5px 0 var(--honey)}
-#opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#opts button{min-height:56px;padding:6px}#opts [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--honey)}
+#opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#opts button{min-height:56px;padding:6px}#funRow{margin-bottom:6px}#funRow button{min-height:44px}#opts [aria-pressed=true],#funRow [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--honey)}
 #opts canvas{width:58px;height:72px;display:block;margin:auto}
 #cols{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}#cols button{min-height:42px;padding:0;border-radius:12px;box-shadow:inset 0 0 0 2px #0002}#cols [aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--ink)}
 </style>
 <section class="sheet" id="dress" hidden>
   <div id="tabs" role="tablist"><button role="tab" data-t="f">얼굴</button><button role="tab" data-t="r">머리</button><button role="tab" data-t="h">모자</button><button role="tab" data-t="o">옷</button><button role="tab" data-t="s">썰매</button></div>
-  <div id="photoRow"><button class="main" id="shot" style="width:100%">카메라로 내 얼굴 찍기</button><button class="link" id="photo" style="width:100%">앨범에서 사진 고르기</button><p class="small">사진은 저장하지 않고 이 기기에서만 써요. 창을 닫으면 사라져요.</p></div>
+  <div id="photoRow"><div class="row" style="margin-bottom:8px"><button class="main g" id="shot">내 얼굴 찍기</button><button id="photo" style="min-height:58px">앨범</button></div><div id="funRow" class="two" hidden><button data-f="1">살짝 웃기게</button><button data-f="0">자연스럽게</button></div><p class="small">사진은 저장하지 않아요. 창을 닫으면 사라져요.</p></div>
   <div id="opts"></div><div id="cols"></div>
   <div class="two"><button id="rnd">랜덤으로</button><button class="main" id="dressOk">다 골랐어요</button></div>
   <input type="file" id="file" accept="image/*" hidden><input type="file" id="fcam" accept="image/*" capture="user" hidden>
@@ -132,8 +132,8 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 <script src="vendor/mqtt.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="facetri.js"></script>
-<script src="world.js?v=6"></script>
-<script src="head.js?v=6"></script>
-<script src="game.js?v=6"></script>
+<script src="world.js?v=7"></script>
+<script src="head.js?v=7"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>

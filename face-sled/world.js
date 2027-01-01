@@ -56,7 +56,7 @@ function makeHat(k, c) {
 function makeSled(k, c) {
   const g = new T3.Group(), d = shade(c, -.28), L = shade(c, .4);
   if (k === 0) { for (const x of [-.42, 0, .42]) g.add(M('box', x ? c : L, [x, .34, 0], [.36, .1, 2.5])); for (const s of [-1, 1]) g.add(M('box', d, [s * .52, .1, -.1], [.1, .12, 2.5]), M('thin', d, [s * .52, .42, 1.18], [.34, .34, .6], [0, Math.PI / 2, 0]), M('box', d, [s * .52, .22, .6], [.1, .3, .1]), M('box', d, [s * .52, .22, -.7], [.1, .3, .1])); }
-  if (k === 1) { g.add(M('ring', c, [0, .36, 0], [.92, 1.1, 1], [Math.PI / 2, 0, 0]), M('cap', c, [0, .95, 1.15], [.24, .4, .24], [.15, 0, 0]), M('ball', c, [0, 1.5, 1.3], .38), M('cone', '#ff8a1f', [0, 1.44, 1.76], [.2, .36, .12], [Math.PI / 2, 0, 0])); for (const s of [-1, 1]) g.add(M('low', '#2b1a14', [s * .2, 1.6, 1.58], .07)); }
+  if (k === 1) { g.add(M('ring', c, [0, .36, 0], [.92, 1.1, 1], [Math.PI / 2, 0, 0]), M('cap', c, [0, .7, 1.25], [.2, .2, .2], [.2, 0, 0]), M('ball', c, [0, 1.06, 1.42], .33), M('cone', '#ff8a1f', [0, 1.0, 1.82], [.18, .32, .11], [Math.PI / 2, 0, 0])); for (const s of [-1, 1]) g.add(M('low', '#2b1a14', [s * .18, 1.15, 1.68], .06)); }
   if (k === 2) { const n = 9; for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1, r = .5 * (1 - u * u * .72); g.add(M('ball', i === 0 || i === n - 1 ? '#6b4a1e' : c, [0, .3 + u * u * .75, u * 1.55], [r + .12, r * .8, .36], [-u * .8, 0, 0])); } }
   if (k === 3) { g.add(M('box', d, [0, .26, -.1], [1.5, .34, 2]), M('box', L, [0, .44, -.1], [1.3, .06, 1.8])); for (const s of [-1, 1]) g.add(M('cyl', d, [s * .38, .26, .95], [.44, .34, .44])); g.add(M('box', '#ffe14f', [.25, .5, .75], [.4, .1, .4], [0, .4, 0])); }
   if (k === 4) { g.add(M('box', d, [0, .14, 0], [1.4, .12, 2.1])); for (const s of [-1, 1]) g.add(M('box', c, [s * .7, .42, 0], [.08, .62, 2.1]), M('box', c, [0, .42, s * 1.05], [1.4, .62, .08]), M('box', L, [s * .96, .78, 0], [.55, .06, 2.1], [0, 0, s * .5])); g.add(M('box', '#fff', [0, .44, 1.1], [.5, .28, .02])); }
@@ -68,23 +68,31 @@ const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.
 const shadowMat = new T3.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }), shadowGeo = new T3.PlaneGeometry(3.4, 4.2).rotateX(-Math.PI / 2);
 
 /* look = {f 얼굴, h 모자, hc, o 옷, oc, s 썰매, sc}, photo = 캔버스(있을 때) */
-function makeRacer(look, photo) {
+/* pose: sled 썰매 타기, stand 서 있기, cheer 만세, cry 주저앉아 울기 */
+function makeRacer(look, photo, pose = 'sled') {
   const g = new T3.Group(), rig = new T3.Group(), head = new T3.Group(), own = [], { hs, skin } = makeHead(look, photo, own);
   const top = look.o === 3 ? topTex(1, '#f6f1e6') : topTex(look.o, COLORS[look.oc]), pants = look.o === 3 ? COLORS[look.oc] : '#33415f';
-  const seat = [.42, .5, .44, .5, .24, .76][look.s];
+  const ride = pose === 'sled', up = pose === 'stand' || pose === 'cheer', seat = ride ? [.42, .5, .44, .5, .24, .76][look.s] : up ? .82 : .2;
   const body = new T3.Group(); body.position.set(0, seat, -.35);
   body.add(M('cap', top, [0, .55, 0], look.o === 2 ? [.47, .42, .42] : [.4, .42, .35]));
   if (look.o === 3) { body.add(M('box', pants, [0, .42, .3], [.52, .46, .16])); for (const s of [-1, 1]) body.add(M('box', pants, [s * .2, .78, .3], [.09, .5, .12])); }
-  for (const s of [-1, 1]) body.add(M('cap', top, [s * .47, .58, .28], [.13, .34, .13], [1.15, 0, s * .2]), M('ball', skin, [s * .4, .42, .66], .15), M('ball', skin, [s * .31, .47, .7], [.055, .1, .06]), M('ring', shade(COLORS[look.oc], -.2), [s * .42, .46, .56], [.11, .11, .12], [.3, 0, 0]), M('cap', pants, [s * .22, .14, .3], [.19, .34, .18], [Math.PI / 2, 0, 0]), M('cap', pants, [s * .24, .15, .85], [.16, .26, .16], [Math.PI / 2, 0, 0]), M('ball', '#e8364f', [s * .24, .22, 1.26], [.19, .28, .2]), M('ball', '#fff', [s * .24, .36, 1.31], [.15, .13, .14]), M('ball', '#fff', [s * .24, .2, 1.4], [.17, .28, .1]));
+  const cuff = shade(COLORS[look.oc], -.2), arm = (s, x, y, z, rx, rz, hx, hy, hz) => body.add(M('cap', top, [s * x, y, z], [.135, .32, .135], [rx, 0, s * rz]), M('ball', skin, [s * hx, hy, hz], .16), M('ball', skin, [s * (hx - .08), hy + .07, hz + .11], [.055, .1, .06]));
+  const shoe = (s, x, y, z) => body.add(M('ball', '#e8364f', [s * x, y, z], [.19, .17, .29]), M('ball', '#fff', [s * x, y - .07, z + .02], [.2, .1, .31]), M('ball', '#fff', [s * x, y + .04, z + .2], [.13, .1, .1]));
+  for (const s of [-1, 1]) {
+    if (ride) { arm(s, .47, .58, .28, 1.15, .2, .4, .42, .66); body.add(M('ring', cuff, [s * .42, .46, .56], [.11, .11, .12], [.3, 0, 0]), M('cap', pants, [s * .22, .14, .3], [.19, .34, .18], [Math.PI / 2, 0, 0]), M('cap', pants, [s * .24, .15, .85], [.16, .26, .16], [Math.PI / 2, 0, 0]), M('ball', '#e8364f', [s * .24, .22, 1.26], [.19, .28, .2]), M('ball', '#fff', [s * .24, .36, 1.31], [.15, .13, .14]), M('ball', '#fff', [s * .24, .2, 1.4], [.17, .28, .1])); }
+    if (up) { if (pose === 'cheer') arm(s, .66, 1.0, 0, 0, -.75, .98, 1.38, .02); else arm(s, .53, .5, .04, -.1, .28, .66, .16, .1); body.add(M('cap', pants, [s * .2, -.2, 0], [.19, .36, .19])); shoe(s, .21, -.66, .08); }
+    if (pose === 'cry') { arm(s, .46, .5, .2, .7, .1, .36, .2, .5); body.add(M('cap', pants, [s * .26, .06, .42], [.19, .44, .18], [Math.PI / 2, 0, -s * .25])); body.add(M('ball', '#e8364f', [s * .4, .16, 1.0], [.19, .28, .2]), M('ball', '#fff', [s * .4, .15, 1.14], [.17, .27, .1])); }
+  }
   body.add(M('cyl', skin, [0, 1.02, .02], [.17, .3, .17]), M('ring', shade(COLORS[look.oc], look.o === 2 ? .25 : -.2), [0, .97, .02], [.24, .24, .26], [Math.PI / 2, 0, 0])); if (look.o === 2) body.add(M('ball', shade(COLORS[look.oc], -.12), [0, .92, -.3], [.34, .26, .2])); if (look.o !== 3) for (const y of [.35, .55, .75]) body.add(M('ball', '#fff', [0, y, look.o === 2 ? .43 : .36], .035));
   head.add(hs); hs.position.y = .72; head.position.set(0, 1.02, .02); body.add(head);
-  rig.add(makeSled(look.s, COLORS[look.sc]), body);
+  rig.add(body); if (ride) rig.add(makeSled(look.s, COLORS[look.sc]));
+  const tears = []; if (pose === 'cry') { head.rotation.x = .22; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const t = M('ball', '#5ab8ff', [0, 0, 0], .07); t.userData = { s, p: i / 3 }; head.add(t); tears.push(t); } }
   rig.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   const sh = new T3.Mesh(shadowGeo, shadowMat); sh.position.y = .04;
   const shield = new T3.Mesh(G.ball, new T3.MeshBasicMaterial({ color: '#7fe0ff', transparent: true, opacity: .32, depthWrite: false })); shield.scale.set(1.5, 1.7, 2); shield.position.y = 1.2; shield.visible = false;
   const fire = new T3.Group(); for (const s of [-.35, .35]) fire.add(M('cone', mat('#ff8a1f', { emissive: '#ff5a1f' }), [s, .4, -1.9], [.24, 1.3, .24], [-Math.PI / 2, 0, 0]), M('cone', mat('#ffe14f', { emissive: '#ffcf2e' }), [s, .4, -1.7], [.13, .8, .13], [-Math.PI / 2, 0, 0])); fire.visible = false;
   rig.add(shield, fire); g.add(sh, rig);
-  return { g, rig, head, body, sh, shield, fire, sq: 0, sqv: 0, own: [...own, top, top.map] };
+  return { g, rig, head, body, sh, shield, fire, tears, sq: 0, sqv: 0, own: [...own, top, top.map] };
 }
 function label(text, me) {
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 256; c.height = 64; g.font = '36px Jua,sans-serif'; const w = Math.min(250, g.measureText(text).width + 34);
