@@ -45,13 +45,13 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 </section>
 
 <style>
-#tabs{display:grid;grid-template-columns:repeat(4,1fr)}#tabs button{background:none;box-shadow:inset 0 -2px 0 var(--line);border-radius:0}#tabs [aria-selected=true]{box-shadow:inset 0 -5px 0 var(--honey)}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr)}#tabs button{padding-inline:4px;background:none;box-shadow:inset 0 -2px 0 var(--line);border-radius:0}#tabs [aria-selected=true]{box-shadow:inset 0 -5px 0 var(--honey)}
 #opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#opts button{min-height:56px;padding:6px}#opts [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--honey)}
 #opts canvas{width:58px;height:72px;display:block;margin:auto}
 #cols{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}#cols button{min-height:42px;padding:0;border-radius:12px;box-shadow:inset 0 0 0 2px #0002}#cols [aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--ink)}
 </style>
 <section class="sheet" id="dress" hidden>
-  <div id="tabs" role="tablist"><button role="tab" data-t="f">얼굴</button><button role="tab" data-t="h">모자</button><button role="tab" data-t="o">옷</button><button role="tab" data-t="s">썰매</button></div>
+  <div id="tabs" role="tablist"><button role="tab" data-t="f">얼굴</button><button role="tab" data-t="r">머리</button><button role="tab" data-t="h">모자</button><button role="tab" data-t="o">옷</button><button role="tab" data-t="s">썰매</button></div>
   <div id="photoRow"><button class="main" id="shot" style="width:100%">카메라로 내 얼굴 찍기</button><button class="link" id="photo" style="width:100%">앨범에서 사진 고르기</button><p class="small">사진은 저장하지 않고 이 기기에서만 써요. 창을 닫으면 사라져요.</p></div>
   <div id="opts"></div><div id="cols"></div>
   <div class="two"><button id="rnd">랜덤으로</button><button class="main" id="dressOk">다 골랐어요</button></div>
@@ -60,11 +60,12 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 
 <style>
 #mates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;font-size:14px}#mates div{background:#fff;border-radius:14px;padding:7px 2px;box-shadow:inset 0 0 0 2px var(--line);overflow:hidden;white-space:nowrap}#mates .rdy{box-shadow:inset 0 0 0 3px var(--leaf)}#mates canvas{width:38px;height:47px;display:block;margin:0 auto 3px}#mates small{display:block;font-size:13px;color:#73573a}#mates .rdy small{color:#0f7040}
-#maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#maps button{min-height:60px;color:#fff;text-shadow:0 1px 3px #000a;padding:4px}#maps [aria-pressed=true]{box-shadow:inset 0 0 0 4px #fff,0 0 0 4px var(--ink)}
+#maps,#maps2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#maps2{grid-template-columns:1fr 1fr;gap:10px}#maps2 button{min-height:72px!important;font-size:20px}#maps button,#maps2 button{min-height:60px;color:#fff;text-shadow:0 1px 3px #000a;padding:4px}#maps [aria-pressed=true],#maps2 [aria-pressed=true]{box-shadow:inset 0 0 0 4px #fff,0 0 0 4px var(--ink)}
 #rno{font-size:30px;letter-spacing:.08em;color:#c41f38}
 .sw{display:flex;align-items:center;gap:10px;min-height:44px}.sw input{width:26px;height:26px;accent-color:var(--leaf);flex:none}
 .step button{width:48px;padding:0;font-size:24px}
 </style>
+<section class="sheet" id="mapsel" hidden><h2>어디서 달릴까요?</h2><div id="maps2"></div><div class="row"><button id="mback">뒤로</button><button class="main g" id="mgo">출발!</button></div></section>
 <section class="sheet" id="room" hidden>
   <div class="row"><h2 class="g" id="rtitle"></h2><b id="rno" style="font-weight:400"></b></div>
   <div id="mates"></div>
@@ -79,13 +80,14 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) 12px 14px}
 #pos{position:absolute;left:12px;top:max(10px,env(safe-area-inset-top));background:var(--paper);border-radius:16px;padding:4px 14px;font-size:17px}#pos b{font-weight:400;font-size:42px;line-height:1.05;margin-right:3px}
 #clock{position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));background:var(--paper);border-radius:14px;padding:7px 12px;font-size:20px;font-variant-numeric:tabular-nums}
-#cam{position:absolute;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));width:clamp(120px,36vw,240px);aspect-ratio:8/5;border:4px solid var(--paper);border-radius:14px}
+#cam{position:absolute;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));width:clamp(140px,42vw,300px);aspect-ratio:8/5;border:4px solid var(--paper);border-radius:14px}
 #prog{position:absolute;left:16px;right:16px;height:6px;border-radius:9px;background:#fffc}#prog canvas{position:absolute;width:26px;height:32px;top:-14px;margin-left:-13px;transition:left .25s linear}
 #rank{position:absolute;left:12px;display:flex;flex-direction:column;gap:3px;font-size:14px;width:136px}#rank div{display:flex;align-items:center;gap:6px;background:#fffaf0e0;border-radius:10px;padding:3px 8px;white-space:nowrap;overflow:hidden}#rank .me{background:var(--ink);color:#fff}#rank canvas{width:18px;height:22px;flex:none}#rank span{flex:1;overflow:hidden;text-overflow:ellipsis}
 #stick{position:absolute;left:16px;bottom:max(20px,env(safe-area-inset-bottom));width:170px;height:66px;border-radius:22px;background:#fffaf0c8;display:grid;place-items:center}#knob{width:52px;height:52px;border-radius:50%;background:var(--ink)}
 #stick::before,#stick::after{content:"";position:absolute;border:9px solid transparent;top:24px}#stick::before{left:8px;border-right-color:var(--ink);border-left:0}#stick::after{right:8px;border-left-color:var(--ink);border-right:0}
 #item{pointer-events:auto;touch-action:none;position:absolute;right:16px;bottom:max(20px,env(safe-area-inset-bottom));width:112px;height:112px;border-radius:26px;background:#fffaf0c8;box-shadow:none;display:grid;place-items:center;align-content:center;gap:2px;font-size:16px;padding:4px}#item.on{background:#fff;box-shadow:inset 0 0 0 6px var(--honey),0 6px 0 var(--deep)}#item svg{width:60px;height:60px}
 #big{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:clamp(70px,22vmin,170px);line-height:1;color:#fff;-webkit-text-stroke:14px var(--ink);paint-order:stroke fill}#big small{display:block;font-size:clamp(22px,6vmin,38px);-webkit-text-stroke:8px var(--ink);margin-top:12px}
+#say{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:9px 18px;white-space:nowrap}
 #big.pop{animation:pop .45s cubic-bezier(.2,1.7,.4,1)}@keyframes pop{from{transform:scale(.3)}}
 @media(max-height:520px){#rank{display:none!important}#item{width:88px;height:88px}#item svg{width:42px;height:42px}#cam{width:130px}}
 @media(prefers-reduced-motion:reduce){#big.pop{animation:none}}
@@ -93,6 +95,7 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 <div id="hud" hidden>
   <div id="pos"><b id="pn">1</b>등<span id="pt"></span></div><div id="cam"></div><div id="clock">0:00.0</div>
   <div id="prog"></div><div id="rank"></div><div id="big" aria-live="polite"></div>
+  <div id="say" hidden></div>
   <div id="stick"><div id="knob"></div></div>
   <button id="item" aria-label="아이템 쓰기"><span id="iname">아이템</span></button>
 </div>
@@ -114,7 +117,8 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 @media(max-height:520px){.full{gap:8px;padding:8px 12px}#view{width:42vh}#cc{width:38vh}.full .wrap button{min-height:44px;padding-block:5px}}
 </style>
 <section class="full" id="gate" hidden><div><h1 id="gh"></h1><p id="gm" aria-live="polite"></p></div><div id="slots"></div><div id="pad"></div></section>
-<section class="full" id="shoot" hidden><div><h1>얼굴 찍기</h1><p id="sm">동그라미 안에 얼굴을 맞추고 찍어요</p></div><div id="view"><video id="vid" playsinline muted autoplay></video><svg viewBox="0 0 480 600" aria-hidden="true"><path fill="#2b1a0e" fill-opacity=".72" fill-rule="evenodd" d="M0 0H480V600H0ZM50 300a190 240 0 0 0 380 0a190 240 0 0 0 -380 0Z"/><ellipse cx="240" cy="300" rx="190" ry="240" fill="none" stroke="#ffc928" stroke-width="6"/></svg><div id="cd" aria-live="polite"></div></div><div class="wrap"><button id="sno">취소</button><button class="main" id="snap">찰칵!</button><button id="s3">3초 뒤</button><button id="flip">카메라 바꾸기</button></div></section>
+<section class="full" id="shoot" hidden><div><h1>얼굴 찍기</h1><p id="sm"></p></div><div id="view"><video id="vid" playsinline muted autoplay></video><svg viewBox="0 0 480 600" aria-hidden="true"><path fill="#2b1a0e" fill-opacity=".72" fill-rule="evenodd" d="M0 0H480V600H0ZM50 300a190 240 0 0 0 380 0a190 240 0 0 0 -380 0Z"/><ellipse cx="240" cy="300" rx="190" ry="240" fill="none" stroke="#ffc928" stroke-width="6"/></svg><div id="cd" aria-live="polite"></div></div><div class="wrap"><button id="sno">취소</button><button class="main" id="snap">찰칵!</button><button id="s3">3초 뒤</button><button id="flip">카메라 바꾸기</button></div></section>
+<section class="full" id="busy" hidden><h1>입체 얼굴 만드는 중</h1><p>사진은 밖으로 보내지 않고 이 기기 안에서만 처리해요.<br>처음 한 번은 조금 걸려요.</p></section>
 <section class="full" id="crop" hidden><div><h1>얼굴 맞추기</h1><p>손가락으로 끌어서 동그라미 안에 얼굴을 채워요</p></div><canvas id="cc" width="480" height="600"></canvas><input type="range" id="zoom" min="1" max="5" step="0.01" value="1" aria-label="확대"><div class="wrap"><button id="cno">취소</button><button id="cre">다시 찍기</button><button class="main" id="cok">이 얼굴로 할래요</button></div></section>
 <section class="full" id="inv" hidden><h1>친구 부르기</h1><div id="qr2"></div><p>QR을 찍거나 링크를 받으면 바로 이 방으로 들어와요</p><p style="font-size:24px">방 번호 <span id="ino"></span></p><div class="wrap"><button class="main" id="ishare">링크 보내기</button><button id="iclose">닫기</button></div></section>
 <section class="full" id="admin" hidden>
@@ -127,7 +131,9 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 <script src="vendor/peerjs.min.js"></script>
 <script src="vendor/mqtt.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="world.js?v=3"></script>
-<script src="game.js?v=4"></script>
+<script src="facetri.js"></script>
+<script src="world.js?v=6"></script>
+<script src="head.js?v=6"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

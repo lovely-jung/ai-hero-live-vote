@@ -46,11 +46,11 @@ function topTex(k, c) {
 }
 function makeHat(k, c) {
   const g = new T3.Group(), d = shade(c, -.25);
-  if (k === 1) { g.add(M('ball', c, [0, .32, -.06], [1.1, .92, 1.1]), M('ring', '#fff', [0, .5, -.02], [.8, .8, .55], [Math.PI / 2, 0, 0]), M('ball', '#fff', [0, 1.33, -.06], .27)); }
+  if (k === 1) { g.add(M('ball', '#fff', [0, 1.28, -.06], .3)); }
   if (k === 2) { g.add(M('cyl', c, [0, 1.05, 0], [.66, .3, .66])); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; g.add(M('cone', c, [Math.sin(a) * .54, 1.36, Math.cos(a) * .54], [.17, .42, .17]), M('low', '#e8364f', [Math.sin(a) * .67, 1.05, Math.cos(a) * .67], .09)); } }
   if (k === 3) for (const s of [-1, 1]) { g.add(M('cap', c, [s * .36, 1.6, -.05], [.2, .42, .15], [0, 0, -s * .16]), M('cap', '#ffc2d2', [s * .36, 1.6, .06], [.11, .33, .08], [0, 0, -s * .16])); }
   if (k === 4) { g.add(M('thin', c, [0, .72, -.05], [.95, .95, 1.1], [Math.PI / 2, 0, 0])); for (const s of [-1, 1]) g.add(M('cyl', d, [s * .38, 1.32, 0], [.05, .8, .05], [0, 0, -s * .35]), M('ball', c, [s * .53, 1.75, 0], .19)); }
-  if (k === 5) { g.add(M('ball', c, [0, .26, -.12], [1.17, 1.08, 1.17]), M('box', '#fff', [0, 1.27, -.1], [.3, .14, 1.3]), M('box', d, [0, .74, .9], [1.3, .1, .4], [.25, 0, 0])); }
+  if (k === 5) { g.add(M('ball', d, [0, .72, .78], [.72, .07, .5], [.3, 0, 0])); }
   return g;
 }
 function makeSled(k, c) {
@@ -63,31 +63,28 @@ function makeSled(k, c) {
   if (k === 5) { const h = new T3.SphereGeometry(1, 24, 12, 0, 6.29, Math.PI / 2, Math.PI / 2), m = new T3.Mesh(h, mat(c, { side: 2 })); m.scale.set(.98, .68, 1.5); m.position.y = .7; g.add(m, M('cyl', '#fff', [0, .69, 0], [.96, .05, 1.47]), M('cyl', '#ff5a6b', [0, .72, 0], [.86, .05, 1.35])); for (const [x, z] of [[.5, .8], [-.5, .8], [0, 1.1], [.6, -.5], [-.6, -.5]]) g.add(M('low', '#2b1a14', [x, .75, z], [.05, .03, .09])); }
   return g;
 }
-const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 4, 32, 32, 32); q.addColorStop(0, '#0007'); q.addColorStop(1, '#0000'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return new T3.CanvasTexture(c); })();
+const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 4, 32, 32, 32); q.addColorStop(0, '#0005'); q.addColorStop(1, '#0000'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return new T3.CanvasTexture(c); })();
 const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 16, 15, 0, 7); g.fill(); return new T3.CanvasTexture(c); })();
 const shadowMat = new T3.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }), shadowGeo = new T3.PlaneGeometry(3.4, 4.2).rotateX(-Math.PI / 2);
 
 /* look = {f 얼굴, h 모자, hc, o 옷, oc, s 썰매, sc}, photo = 캔버스(있을 때) */
 function makeRacer(look, photo) {
-  const g = new T3.Group(), rig = new T3.Group(), head = new T3.Group(), fc = photo || faceCanvas(look.f), skin = fc.skin || '#ffd9b8';
+  const g = new T3.Group(), rig = new T3.Group(), head = new T3.Group(), own = [], { hs, skin } = makeHead(look, photo, own);
   const top = look.o === 3 ? topTex(1, '#f6f1e6') : topTex(look.o, COLORS[look.oc]), pants = look.o === 3 ? COLORS[look.oc] : '#33415f';
   const seat = [.42, .5, .44, .5, .24, .76][look.s];
   const body = new T3.Group(); body.position.set(0, seat, -.35);
   body.add(M('cap', top, [0, .55, 0], look.o === 2 ? [.47, .42, .42] : [.4, .42, .35]));
   if (look.o === 3) { body.add(M('box', pants, [0, .42, .3], [.52, .46, .16])); for (const s of [-1, 1]) body.add(M('box', pants, [s * .2, .78, .3], [.09, .5, .12])); }
-  for (const s of [-1, 1]) body.add(M('cap', top, [s * .47, .58, .28], [.13, .34, .13], [1.15, 0, s * .2]), M('ball', skin, [s * .4, .42, .66], .15), M('cap', pants, [s * .22, .14, .55], [.17, .6, .17], [Math.PI / 2, 0, 0]), M('ball', '#3a2417', [s * .22, .2, 1.18], [.18, .25, .17]));
-  const tex = new T3.CanvasTexture(fc); tex.colorSpace = T3.SRGBColorSpace; tex.anisotropy = 4;
-  const hs = new T3.Group(); hs.scale.set(.66, .8, .66);
-  hs.add(M('ball', skin), new T3.Mesh(G.face, new T3.MeshBasicMaterial({ map: tex, transparent: true })));
-  hs.add(M('ball', ['#2b1a14', '#5a3418', '#2b1a14', '#1d1d26', '#6b3a1d', '#a8612a'][look.f], [0, .13, -.17], [1.06, 1.04, 1.02]));
-  for (const s of [-1, 1]) hs.add(M('ball', skin, [s * 1.02, -.08, .05], [.16, .24, .14]));
-  hs.add(makeHat(look.h, COLORS[look.hc])); head.add(hs); hs.position.y = .72; head.position.set(0, 1.02, .02); body.add(head);
+  for (const s of [-1, 1]) body.add(M('cap', top, [s * .47, .58, .28], [.13, .34, .13], [1.15, 0, s * .2]), M('ball', skin, [s * .4, .42, .66], .15), M('ball', skin, [s * .31, .47, .7], [.055, .1, .06]), M('ring', shade(COLORS[look.oc], -.2), [s * .42, .46, .56], [.11, .11, .12], [.3, 0, 0]), M('cap', pants, [s * .22, .14, .3], [.19, .34, .18], [Math.PI / 2, 0, 0]), M('cap', pants, [s * .24, .15, .85], [.16, .26, .16], [Math.PI / 2, 0, 0]), M('ball', '#e8364f', [s * .24, .22, 1.26], [.19, .28, .2]), M('ball', '#fff', [s * .24, .36, 1.31], [.15, .13, .14]), M('ball', '#fff', [s * .24, .2, 1.4], [.17, .28, .1]));
+  body.add(M('cyl', skin, [0, 1.02, .02], [.17, .3, .17]), M('ring', shade(COLORS[look.oc], look.o === 2 ? .25 : -.2), [0, .97, .02], [.24, .24, .26], [Math.PI / 2, 0, 0])); if (look.o === 2) body.add(M('ball', shade(COLORS[look.oc], -.12), [0, .92, -.3], [.34, .26, .2])); if (look.o !== 3) for (const y of [.35, .55, .75]) body.add(M('ball', '#fff', [0, y, look.o === 2 ? .43 : .36], .035));
+  head.add(hs); hs.position.y = .72; head.position.set(0, 1.02, .02); body.add(head);
   rig.add(makeSled(look.s, COLORS[look.sc]), body);
+  rig.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   const sh = new T3.Mesh(shadowGeo, shadowMat); sh.position.y = .04;
   const shield = new T3.Mesh(G.ball, new T3.MeshBasicMaterial({ color: '#7fe0ff', transparent: true, opacity: .32, depthWrite: false })); shield.scale.set(1.5, 1.7, 2); shield.position.y = 1.2; shield.visible = false;
   const fire = new T3.Group(); for (const s of [-.35, .35]) fire.add(M('cone', mat('#ff8a1f', { emissive: '#ff5a1f' }), [s, .4, -1.9], [.24, 1.3, .24], [-Math.PI / 2, 0, 0]), M('cone', mat('#ffe14f', { emissive: '#ffcf2e' }), [s, .4, -1.7], [.13, .8, .13], [-Math.PI / 2, 0, 0])); fire.visible = false;
   rig.add(shield, fire); g.add(sh, rig);
-  return { g, rig, head, body, sh, shield, fire, sq: 0, sqv: 0, own: [tex, top.map] };
+  return { g, rig, head, body, sh, shield, fire, sq: 0, sqv: 0, own: [...own, top, top.map] };
 }
 function label(text, me) {
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 256; c.height = 64; g.font = '36px Jua,sans-serif'; const w = Math.min(250, g.measureText(text).width + 34);
@@ -99,7 +96,8 @@ function label(text, me) {
 const MAPS = [
   { name: '눈꽃 마을', sky: '#a9dcff', fog: '#cdeaff', land: '#f4faff', land2: '#d3e7fb', road: '#9cc8f2', road2: '#87b8ea', edge: '#ffffff', ball: '#ffffff', bar: 'linear-gradient(#58a7ea,#3a7cc4)', a: [.85, 128, 0, .45, 61, 1] },
   { name: '꿀벌 언덕', sky: '#ffe29a', fog: '#fff0c4', land: '#8fcf5c', land2: '#6fb848', road: '#ffc64a', road2: '#f7b32b', edge: '#fff3cf', ball: '#ff9f1f', bar: 'linear-gradient(#f2a912,#4f9a34)', a: [.95, 150, 2, .42, 70, 0] },
-  { name: '과자 나라', sky: '#ffc4dc', fog: '#ffdbe9', land: '#ff9fc4', land2: '#f582af', road: '#8a5536', road2: '#7a482c', edge: '#fff6ea', ball: '#58c9b9', bar: 'linear-gradient(#f06a9e,#7a482c)', a: [.75, 105, 4, .6, 77, 2] }];
+  { name: '과자 나라', sky: '#ffc4dc', fog: '#ffdbe9', land: '#ff9fc4', land2: '#f582af', road: '#8a5536', road2: '#7a482c', edge: '#fff6ea', ball: '#58c9b9', bar: 'linear-gradient(#f06a9e,#7a482c)', a: [.75, 105, 4, .6, 77, 2] },
+  { name: '별빛 우주', sky: '#1c1547', fog: '#33277a', land: '#4b3aa0', land2: '#3d2f8a', road: '#7f6be8', road2: '#6c58d6', edge: '#8ff3ff', ball: '#ffd84a', bar: 'linear-gradient(#6c58d6,#1c1547)', a: [.9, 118, 1, .5, 66, 3] }];
 const LEN = 1560, STEP = 2, HALF = 8.2;
 function rng(seed) { let n = seed % 2147483647 || 7; return () => (n = (n * 16807) % 2147483647) / 2147483647; }
 
@@ -115,7 +113,7 @@ function makeTrack(mi, seed) {
   const tc = document.createElement('canvas'); tc.width = 256; tc.height = 256; const c = tc.getContext('2d'); c.fillStyle = m.road; c.fillRect(0, 0, 256, 256); c.fillStyle = m.road2; c.fillRect(0, 0, 256, 128); c.fillStyle = m.edge; c.fillRect(0, 0, 10, 256); c.fillRect(246, 0, 10, 256); c.globalAlpha = .55; for (const u of [85, 171]) c.fillRect(u - 2, 20, 4, 90); c.globalAlpha = 1;
   const rt = new T3.CanvasTexture(tc); rt.wrapT = T3.RepeatWrapping; rt.colorSpace = T3.SRGBColorSpace; rt.anisotropy = 4;
   const ribbon = (prof, colorFn) => { const pos = [], uv = [], col = [], idx = [], n = prof.length; for (let i = 0; i <= N; i++) { const p = P[i], ch = Math.cos(p.h), sh = Math.sin(p.h); prof.forEach(([u, v, w], j) => { const yy = v + (w ? w * Math.sin(i * .11 + j * 2) * Math.cos(i * .037 + j) : 0); pos.push(p.x + ch * u, p.y + yy, p.z + sh * u); uv.push(j / (n - 1), i * STEP / 14); if (colorFn) { const q = colorFn(i, j); col.push(q.r, q.g, q.b); } if (i < N && j < n - 1) { const e = i * n + j; idx.push(e, e + 1, e + n, e + 1, e + n + 1, e + n); } }); } const b = new T3.BufferGeometry(); b.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); b.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2)); if (colorFn) b.setAttribute('color', new T3.Float32BufferAttribute(col, 3)); b.setIndex(idx); b.computeVertexNormals(); return b; };
-  const road = new T3.Mesh(ribbon([[-HALF, 0], [HALF, 0]]), new T3.MeshLambertMaterial({ map: rt, side: 2 })); g.add(road);
+  const road = new T3.Mesh(ribbon([[-HALF, 0], [HALF, 0]]), new T3.MeshLambertMaterial({ map: rt, side: 2 })); road.receiveShadow = true; g.add(road);
   const c1 = new T3.Color(m.land), c2 = new T3.Color(m.land2), ce = new T3.Color(m.edge), cf = (i, j) => (j === 0 || j === 1) ? ce : ((i >> 2) + j) % 2 ? c1 : c2, lm = new T3.MeshLambertMaterial({ vertexColors: true, side: 2 });
   for (const s of [-1, 1]) g.add(new T3.Mesh(ribbon([[s * HALF, 0], [s * (HALF + 1.1), 1.1], [s * (HALF + 2.6), 1.3], [s * 20, .6, 1], [s * 32, 2, 2.4], [s * 48, 5, 4]], cf), lm));
   // 길가 장식: 같은 모양은 한 번에 그린다
@@ -130,6 +128,11 @@ function makeTrack(mi, seed) {
     inst([['cyl', '#3f8f3a', [0, 1.6, 0], [.14, 3.4, .14]], ['low', '#ffb400', [0, 3.4, .1], [.6, .6, .35]], ...[0, 1, 2, 3, 4].map(i => ['low', '#ffffff', [Math.sin(i * 1.257) * .95, 3.4 + Math.cos(i * 1.257) * .95, 0], [.55, .55, .2]])], 110, spread(110, 11.5, 24, .7, 1.5));
     inst([['cyl', '#8b5a34', [0, 1.6, 0], [.4, 3.4, .4]], ['low', '#4ca63c', [0, 4.3, 0], [2.2, 2, 2.2]], ['low', '#63bd4b', [1, 5.2, .4], 1.3]], 50, spread(50, 15, 32, .9, 1.7));
     inst([['low', '#f2a912', [0, 1, 0], [1.9, .7, 1.9]], ['low', '#ffc02e', [0, 1.9, 0], [1.7, .7, 1.7]], ['low', '#f2a912', [0, 2.8, 0], [1.3, .7, 1.3]], ['low', '#ffc02e', [0, 3.5, 0], [.8, .6, .8]], ['cyl', '#4a2c10', [0, 1.4, 1.62], [.45, .3, .45], [Math.PI / 2, 0, 0]]], 20, i => [...spread(20, 13, 17, 1, 1.6)(i), Math.PI]);
+  } else if (mi === 3) {
+    inst([['low', '#ff8fb8', [0, 4, 0], 1.7], ['thin', '#ffe27a', [0, 4, 0], [2.7, 2.7, 1.4], [1.25, .3, 0]]], 22, spread(22, 15, 30, .8, 2));
+    inst([['low', '#58c9b9', [0, 5, 0], 1.5], ['low', '#3fa99a', [.7, 5.5, .9], .6], ['low', '#3fa99a', [-.6, 4.4, 1], .5]], 22, spread(22, 16, 32, .7, 1.8));
+    inst([['cone', '#8ff3ff', [0, 1.5, 0], [.6, 3.2, .6]], ['cone', '#b8a6ff', [.8, .9, .3], [.45, 2, .45], [0, 0, -.35]], ['cone', '#ff9be0', [-.7, .8, .2], [.4, 1.7, .4], [0, 0, .4]]], 90, spread(90, 11.5, 24, .7, 1.5));
+    inst([['cyl', '#f6f1e6', [0, 2.4, 0], [.8, 3, .8]], ['cone', '#e8364f', [0, 4.7, 0], [.82, 1.7, .82]], ['low', '#3f9bf0', [0, 2.9, .7], .32], ['box', '#e8364f', [0, 1.1, 0], [2.6, 1, .2]], ['box', '#e8364f', [0, 1.1, 0], [.2, 1, 2.6]]], 14, spread(14, 13, 18, 1, 1.5));
   } else {
     inst([['cyl', '#ffffff', [0, 1.8, 0], [.16, 3.8, .16]], ['cyl', '#e8364f', [0, 4.6, 0], [1.3, .35, 1.3], [Math.PI / 2, 0, 0]], ['cyl', '#fff6ea', [0, 4.6, 0], [.85, .4, .85], [Math.PI / 2, 0, 0]], ['cyl', '#e8364f', [0, 4.6, 0], [.42, .45, .42], [Math.PI / 2, 0, 0]]], 80, spread(80, 12, 26, .8, 1.5));
     inst([['cone', '#d9934a', [0, 1.4, 0], [1.1, 3, 1.1], [Math.PI, 0, 0]], ['low', '#fff6ea', [0, 3.2, 0], 1.35], ['low', '#ffb3cf', [0, 4.5, 0], 1.1], ['low', '#e8364f', [0, 5.6, 0], .35]], 36, spread(36, 14, 26, 1, 1.9));
