@@ -82,7 +82,7 @@ const openDress = from => { backTo = from; tab = 'f'; opts(); show('dress') }; $
 function changed() { mem.set('face-look', JSON.stringify(me.look)); lineup(); if (net) net.update() }
 
 /* ---------- 3D 장면 ---------- */
-const ren = new T3.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' }); ren.autoClear = false; ren.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+let no3d = false; const ren = (() => { try { return new T3.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' }) } catch (e) { no3d = true; const o = { info: { render: {} } }; for (const k of ['setPixelRatio', 'setSize', 'setScissorTest', 'setScissor', 'setViewport', 'setClearColor', 'clear', 'render']) o[k] = () => { }; return o } })(); ren.autoClear = false; ren.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
 const lights = s => { s.add(new T3.HemisphereLight('#ffffff', '#c9b7a8', 2.1)); const d = new T3.DirectionalLight('#fff3d6', 1.9); d.position.set(-.5, 1, .35); s.add(d); s.traverse(o => o.isLight && o.layers.enableAll()) };
 const menu = new T3.Scene(); menu.background = new T3.Color('#8ed3ff'); menu.fog = new T3.Fog('#8ed3ff', 14, 40); lights(menu);
 { const gr = M('cyl', '#f4faff', [0, -.5, 0], [26, 1, 26]); menu.add(gr, M('cyl', '#ffc928', [0, .03, 0], [4.6, .1, 4.6]), M('cyl', '#fff3cf', [0, .05, 0], [4.1, .1, 4.1])); for (const [x, z, s] of [[-5.5, -5, 1.1], [5.8, -6, 1.3], [-9, -9, 1.5], [9.5, -10, 1.4], [1.5, -12, 1.6], [-3.5, -13, 1.3]]) { menu.add(M('cone', '#2c8f62', [x, 2.2 * s, z], [1.7 * s, 2.8 * s, 1.7 * s]), M('cone', '#37a873', [x, 3.7 * s, z], [1.3 * s, 2.3 * s, 1.3 * s]), M('cone', '#fff', [x, 4.6 * s, z], [.75 * s, 1.4 * s, .75 * s]), M('cyl', '#7a4a2a', [x, .5, z], [.3, 1, .3])) } }
@@ -167,7 +167,7 @@ function finish() { mode = 'after'; show('result'); const o = order(), r = o.ind
 $('again').onclick = () => { if (net && !net.dead) return net.start(); dropNet(); solo((mapNow + 1) % 3) }; $('toHome').onclick = () => { stopRace(); if (net && !net.dead) show('room'); else { dropNet(); show('home') } };
 function solo(map) { const seed = 1 + RI(99999); startRace(map, seed, fill([{ n: myName(), look: me.look, photo, k: 'me' }], 5, seed)) }
 const fill = (L, n, seed) => { const r = rng(seed + 5); for (let i = 0; L.length < n; i++) { const q = m => Math.floor(r() * m); L.push({ n: BOTS[i], k: 'bot', look: { f: q(FACES), h: q(6), hc: 1 + q(12), o: q(4), oc: q(13), s: q(6), sc: 2 + q(11) } }) } return L };
-$('solo').onclick = () => gated(() => { dropNet(); solo(RI(3)) });
+$('solo').onclick = () => no3d ? toast('이 브라우저는 3D를 그릴 수 없어요. 크롬이나 사파리로 열어 주세요') : gated(() => { dropNet(); solo(RI(3)) });
 
 /* 조종 */
 let drag = null; const knob = () => { $('knob').style.transform = `translateX(${clamp(steer + keys.r - keys.l, -1, 1) * 38}px)` };
@@ -233,7 +233,7 @@ function step() { const now = perf(), dt = Math.min(.05, now - prev), real = Mat
   stand.forEach((r, i) => { r.g.rotation.y = n > 1 ? Math.sin(now + i) * .12 : Math.sin(now * .7) * .75; const q = Math.sin(now * 3.2 + i) * .035; r.head.scale.set(1 - q, 1 + q, 1 - q); r.head.rotation.z = Math.sin(now * 1.6 + i) * .07 }); ren.render(menu, mcam) }
 // 화면이 느려도 경주 시간은 같게: 밀린 시간은 계산만 따라잡는다
 function catchUp(dt) { tRace += dt; for (const r of R) if (sims(r)) sim(r, r === my ? clamp(steer + keys.r - keys.l, -1, 1) : bot(r, dt), dt) }
-addEventListener('pagehide', dropNet); size(); show('home'); addEventListener('hashchange', route); route(); frame();
+addEventListener('pagehide', dropNet); size(); show('home'); addEventListener('hashchange', route); route(); frame(); if (no3d) toast('이 브라우저는 3D를 그릴 수 없어요. 크롬이나 사파리로 열어 주세요');
 document.fonts?.ready.then(() => view === 'room' && lineup());
 window.facesled = { okCode, makeCode, get s() { return { mode, view, tRace, my: my && { s: my.s, x: my.x, v: my.v, item: my.item, fin: my.fin }, R: R.map(r => ({ n: r.n, k: r.k, s: Math.round(r.s), fin: r.fin, photo: !!r.photo })), net: net && { no: net.no, list: net.list.map(p => p.n), dead: net.dead }, info: ren.info.render } }, usePhoto: (c, u) => { usePhoto(c, u); changed() }, oval, steer: v => steer = v };
 }
