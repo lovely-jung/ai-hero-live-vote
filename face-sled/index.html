@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>얼굴 썰매</title>
+<meta name="description" content="내 얼굴을 붙인 캐릭터로 최대 5명이 함께 달리는 3D 썰매 경주">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{--ink:#2b1a0e;--honey:#ffc928;--deep:#e09a00;--sky:#8ed3ff;--paper:#fffaf0;--line:#ecdcc0;--berry:#e8364f;--leaf:#1e9e62}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{word-break:keep-all;color-scheme:light;background:var(--sky);color:var(--ink);font:17px/1.4 Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation;background:#fff;border-radius:16px;min-height:50px;padding:8px 16px;box-shadow:inset 0 0 0 2px var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid #1c6fd6;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.main{background:var(--honey);box-shadow:0 5px 0 var(--deep);font-size:20px;min-height:58px}
+.main:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
+input[type=text],input[type=password]{width:100%;height:52px;border:2px solid var(--line);border-radius:16px;background:#fff;padding:0 16px;font-size:18px;-webkit-user-select:text;user-select:text}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;will-change:transform}
+.sheet{z-index:2;position:fixed;left:0;right:0;bottom:0;max-height:62%;background:var(--paper);border-radius:28px 28px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;overflow:auto}
+.sheet>*{width:100%;max-width:620px;margin-inline:auto;flex:none}
+@media(max-height:780px) and (max-aspect-ratio:1/1),(max-height:520px){.sheet{max-height:70%;gap:8px;padding:12px 14px max(12px,env(safe-area-inset-bottom))}.sheet button{min-height:44px;padding-block:5px}.sheet .main{min-height:50px}#maps button{min-height:46px!important}#mates canvas{width:30px!important;height:37px!important}#opts button{min-height:46px!important}#opts canvas{width:44px!important;height:55px!important}#cols button{min-height:34px!important}#list li{padding-block:3px!important}}
+@media(min-aspect-ratio:1/1){.sheet{left:auto;top:0;width:min(440px,48%);max-height:none;border-radius:28px 0 0 28px;justify-content:center;justify-content:safe center}}
+h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;margin:0}p{margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{display:flex;gap:10px;align-items:center}.row>.g{flex:1}
+.small{font-size:15px;color:#73573a}
+#logo{position:fixed;left:0;top:max(18px,3.5vh);width:100%;text-align:center;pointer-events:none;font-size:clamp(46px,13vmin,92px);color:#fff;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill}
+@media(min-aspect-ratio:1/1){#logo{width:calc(100% - min(440px,48%));font-size:clamp(36px,9vmin,84px)}}
+.link{background:none;box-shadow:none;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-size:15px;color:#73573a}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:11px 22px;z-index:30;max-width:92vw;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="3D 썰매 경주 화면"></canvas>
+<h1 id="logo">얼굴 썰매</h1>
+
+<section class="sheet" id="home">
+  <div class="row"><input type="text" id="nick" class="g" maxlength="6" placeholder="별명 (진짜 이름 말고)" aria-label="별명" autocomplete="off"><button id="toDress">꾸미기</button></div>
+  <button class="main" id="solo">혼자 달리기</button>
+  <div class="two"><button id="mk">방 만들기</button><button id="jn">방 들어가기</button></div>
+  <button class="link" id="toAdmin">관리자</button>
+</section>
+
+<style>
+#tabs{display:grid;grid-template-columns:repeat(4,1fr)}#tabs button{background:none;box-shadow:inset 0 -2px 0 var(--line);border-radius:0}#tabs [aria-selected=true]{box-shadow:inset 0 -5px 0 var(--honey)}
+#opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#opts button{min-height:56px;padding:6px}#opts [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--honey)}
+#opts canvas{width:58px;height:72px;display:block;margin:auto}
+#cols{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}#cols button{min-height:42px;padding:0;border-radius:12px;box-shadow:inset 0 0 0 2px #0002}#cols [aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--ink)}
+</style>
+<section class="sheet" id="dress" hidden>
+  <div id="tabs" role="tablist"><button role="tab" data-t="f">얼굴</button><button role="tab" data-t="h">모자</button><button role="tab" data-t="o">옷</button><button role="tab" data-t="s">썰매</button></div>
+  <div id="photoRow"><button id="photo" style="width:100%">내 얼굴 사진 넣기</button><p class="small" style="margin-top:6px">사진은 저장하지 않고 이 기기에서만 써요. 창을 닫으면 사라져요.</p></div>
+  <div id="opts"></div><div id="cols"></div>
+  <div class="two"><button id="rnd">랜덤으로</button><button class="main" id="dressOk">다 골랐어요</button></div>
+  <input type="file" id="file" accept="image/*" hidden>
+</section>
+
+<style>
+#mates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;font-size:14px}#mates div{background:#fff;border-radius:14px;padding:7px 2px;box-shadow:inset 0 0 0 2px var(--line);overflow:hidden;white-space:nowrap}#mates .rdy{box-shadow:inset 0 0 0 3px var(--leaf)}#mates canvas{width:38px;height:47px;display:block;margin:0 auto 3px}#mates small{display:block;font-size:13px;color:#73573a}#mates .rdy small{color:#0f7040}
+#maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#maps button{min-height:60px;color:#fff;text-shadow:0 1px 3px #000a;padding:4px}#maps [aria-pressed=true]{box-shadow:inset 0 0 0 4px #fff,0 0 0 4px var(--ink)}
+#rno{font-size:30px;letter-spacing:.08em;color:#c41f38}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px}.sw input{width:26px;height:26px;accent-color:var(--leaf);flex:none}
+.step button{width:48px;padding:0;font-size:24px}
+</style>
+<section class="sheet" id="room" hidden>
+  <div class="row"><h2 class="g" id="rtitle"></h2><b id="rno" style="font-weight:400"></b></div>
+  <div id="mates"></div>
+  <div id="maps"></div>
+  <div class="row step" id="cntRow"><span class="g">몇 명이 달릴까요? <span class="small">빈자리는 봇</span></span><button id="less" aria-label="줄이기">−</button><b id="cnt" style="font-weight:400;font-size:22px"></b><button id="more" aria-label="늘리기">+</button></div>
+  <label class="sw" id="shareRow"><input type="checkbox" id="share"><span>친구 화면에도 내 얼굴 사진 보이기</span></label>
+  <div class="two"><button id="invite">링크 보내기</button><button id="dress2">꾸미기</button></div>
+  <div class="row"><button id="leave">나가기</button><button class="main g" id="start"></button></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) 12px 14px}
+#pos{position:absolute;left:12px;top:max(10px,env(safe-area-inset-top));background:var(--paper);border-radius:16px;padding:4px 14px;font-size:17px}#pos b{font-weight:400;font-size:42px;line-height:1.05;margin-right:3px}
+#clock{position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));background:var(--paper);border-radius:14px;padding:7px 12px;font-size:20px;font-variant-numeric:tabular-nums}
+#cam{position:absolute;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));width:clamp(120px,36vw,240px);aspect-ratio:8/5;border:4px solid var(--paper);border-radius:14px}
+#prog{position:absolute;left:16px;right:16px;height:6px;border-radius:9px;background:#fffc}#prog canvas{position:absolute;width:26px;height:32px;top:-14px;margin-left:-13px;transition:left .25s linear}
+#rank{position:absolute;left:12px;display:flex;flex-direction:column;gap:3px;font-size:14px;width:136px}#rank div{display:flex;align-items:center;gap:6px;background:#fffaf0e0;border-radius:10px;padding:3px 8px;white-space:nowrap;overflow:hidden}#rank .me{background:var(--ink);color:#fff}#rank canvas{width:18px;height:22px;flex:none}#rank span{flex:1;overflow:hidden;text-overflow:ellipsis}
+#stick{position:absolute;left:16px;bottom:max(20px,env(safe-area-inset-bottom));width:170px;height:66px;border-radius:22px;background:#fffaf0c8;display:grid;place-items:center}#knob{width:52px;height:52px;border-radius:50%;background:var(--ink)}
+#stick::before,#stick::after{content:"";position:absolute;border:9px solid transparent;top:24px}#stick::before{left:8px;border-right-color:var(--ink);border-left:0}#stick::after{right:8px;border-left-color:var(--ink);border-right:0}
+#item{pointer-events:auto;touch-action:none;position:absolute;right:16px;bottom:max(20px,env(safe-area-inset-bottom));width:112px;height:112px;border-radius:26px;background:#fffaf0c8;box-shadow:none;display:grid;place-items:center;align-content:center;gap:2px;font-size:16px;padding:4px}#item.on{background:#fff;box-shadow:inset 0 0 0 6px var(--honey),0 6px 0 var(--deep)}#item svg{width:60px;height:60px}
+#big{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:clamp(70px,22vmin,170px);line-height:1;color:#fff;-webkit-text-stroke:14px var(--ink);paint-order:stroke fill}#big small{display:block;font-size:clamp(22px,6vmin,38px);-webkit-text-stroke:8px var(--ink);margin-top:12px}
+#big.pop{animation:pop .45s cubic-bezier(.2,1.7,.4,1)}@keyframes pop{from{transform:scale(.3)}}
+@media(max-height:520px){#rank{display:none!important}#item{width:88px;height:88px}#item svg{width:42px;height:42px}#cam{width:130px}}
+@media(prefers-reduced-motion:reduce){#big.pop{animation:none}}
+</style>
+<div id="hud" hidden>
+  <div id="pos"><b id="pn">1</b>등<span id="pt"></span></div><div id="cam"></div><div id="clock">0:00.0</div>
+  <div id="prog"></div><div id="rank"></div><div id="big" aria-live="polite"></div>
+  <div id="stick"><div id="knob"></div></div>
+  <button id="item" aria-label="아이템 쓰기"><span id="iname">아이템</span></button>
+</div>
+
+<style>#list{display:grid;gap:6px;margin:0;padding:0;list-style:none}#list li{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:6px 14px;font-size:18px;box-shadow:inset 0 0 0 2px var(--line)}#list li.me{box-shadow:inset 0 0 0 4px var(--honey)}#list b{font-weight:400;font-size:26px;width:26px}#list canvas{width:32px;height:40px}#list span{flex:1}</style>
+<section class="sheet" id="result" hidden>
+  <h2 id="rh" style="font-size:32px"></h2><ol id="list"></ol>
+  <div class="two"><button id="toHome"></button><button class="main" id="again">한 번 더</button></div><p class="small" id="waitHost" hidden>방장이 다시 시작하면 바로 달려요</p>
+</section>
+
+<style>
+.full{position:fixed;inset:0;z-index:20;background:var(--paper);overflow:auto;display:grid;align-content:center;justify-items:center;gap:clamp(10px,2.2vh,24px);padding:20px 16px;text-align:center}.full h1{font-size:clamp(30px,7vmin,54px)}
+#slots{display:flex;gap:8px}#slots i{font-style:normal;width:clamp(40px,11vmin,62px);height:clamp(48px,12vmin,74px);border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);font-size:clamp(28px,7vmin,46px);display:grid;place-items:center}
+#pad{display:grid;grid-template-columns:repeat(3,clamp(76px,20vmin,108px));gap:9px}#pad button{height:clamp(46px,8vh,80px);font-size:clamp(22px,5vmin,34px)}#pad .s{font-size:17px}
+#crop{background:#2b1a0e;color:#fff}#cc{width:min(76vw,46vh);aspect-ratio:4/5;touch-action:none;border-radius:18px;background:#000;cursor:grab}#crop button{color:var(--ink)}#zoom{width:min(320px,80vw);height:44px;accent-color:var(--honey)}
+#num{font-size:clamp(66px,19vmin,190px);line-height:1;letter-spacing:.05em;color:#c41f38;-webkit-user-select:text;user-select:text}#qr,#qr2{width:clamp(150px,28vmin,290px);aspect-ratio:1}#qr svg,#qr2 svg{width:100%;height:100%;display:block}
+#days{display:flex;background:#f3e4c6;border-radius:99px;padding:5px}#days button{background:none;box-shadow:none;border-radius:99px}#days [aria-pressed=true]{background:var(--ink);color:#fff}
+.in,#login{display:grid;justify-items:center;gap:clamp(10px,2vh,22px)}.in p{max-width:32em}.wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.err{min-height:1.4em;color:#b3132a}
+</style>
+<section class="full" id="gate" hidden><div><h1 id="gh"></h1><p id="gm" aria-live="polite"></p></div><div id="slots"></div><div id="pad"></div></section>
+<section class="full" id="crop" hidden><div><h1>얼굴 맞추기</h1><p>손가락으로 끌어서 동그라미 안에 얼굴을 채워요</p></div><canvas id="cc" width="480" height="600"></canvas><input type="range" id="zoom" min="1" max="5" step="0.01" value="1" aria-label="확대"><div class="wrap"><button id="cno">취소</button><button class="main" id="cok">이 얼굴로 할래요</button></div></section>
+<section class="full" id="inv" hidden><h1>친구 부르기</h1><div id="qr2"></div><p>QR을 찍거나 링크를 받으면 바로 이 방으로 들어와요</p><p style="font-size:24px">방 번호 <span id="ino"></span></p><div class="wrap"><button class="main" id="ishare">링크 보내기</button><button id="iclose">닫기</button></div></section>
+<section class="full" id="admin" hidden>
+  <form id="login"><h1>관리자 접속</h1><label for="pw">쉼 카페에서 쓰는 관리자 비밀번호와 같아요</label><input type="password" id="pw" autocomplete="current-password" maxlength="40" style="width:min(300px,80vw);text-align:center"><p class="err" id="lerr" role="alert"></p><div class="wrap"><button class="main">들어가기</button><button type="button" id="lback">돌아가기</button></div></form>
+  <div class="in" id="aroom" hidden><h1>오늘의 접속번호</h1><div id="num" aria-live="polite"></div><div id="qr"></div><p id="url" style="overflow-wrap:anywhere"></p><div id="days"><button id="d1">오늘만 사용</button><button id="d7">7일 동안 사용</button></div><div class="wrap"><button class="main" id="newc">새 번호 만들기</button><button id="copy">안내문 복사</button><button id="try">게임 열기</button></div><p id="anote"></p></div>
+</section>
+<div id="toast" hidden role="status"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
