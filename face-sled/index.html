@@ -52,10 +52,10 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 </style>
 <section class="sheet" id="dress" hidden>
   <div id="tabs" role="tablist"><button role="tab" data-t="f">얼굴</button><button role="tab" data-t="h">모자</button><button role="tab" data-t="o">옷</button><button role="tab" data-t="s">썰매</button></div>
-  <div id="photoRow"><button id="photo" style="width:100%">내 얼굴 사진 넣기</button><p class="small" style="margin-top:6px">사진은 저장하지 않고 이 기기에서만 써요. 창을 닫으면 사라져요.</p></div>
+  <div id="photoRow"><button class="main" id="shot" style="width:100%">카메라로 내 얼굴 찍기</button><button class="link" id="photo" style="width:100%">앨범에서 사진 고르기</button><p class="small">사진은 저장하지 않고 이 기기에서만 써요. 창을 닫으면 사라져요.</p></div>
   <div id="opts"></div><div id="cols"></div>
   <div class="two"><button id="rnd">랜덤으로</button><button class="main" id="dressOk">다 골랐어요</button></div>
-  <input type="file" id="file" accept="image/*" hidden>
+  <input type="file" id="file" accept="image/*" hidden><input type="file" id="fcam" accept="image/*" capture="user" hidden>
 </section>
 
 <style>
@@ -104,16 +104,18 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 </section>
 
 <style>
-.full{position:fixed;inset:0;z-index:20;background:var(--paper);overflow:auto;display:grid;align-content:center;justify-items:center;gap:clamp(10px,2.2vh,24px);padding:20px 16px;text-align:center}.full h1{font-size:clamp(30px,7vmin,54px)}
+.full{position:fixed;inset:0;z-index:20;background:var(--paper);overflow:auto;display:grid;grid-auto-rows:max-content;align-content:safe center;justify-items:center;gap:clamp(10px,2.2vh,24px);padding:20px 16px;text-align:center}.full h1{font-size:clamp(30px,7vmin,54px)}
 #slots{display:flex;gap:8px}#slots i{font-style:normal;width:clamp(40px,11vmin,62px);height:clamp(48px,12vmin,74px);border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);font-size:clamp(28px,7vmin,46px);display:grid;place-items:center}
 #pad{display:grid;grid-template-columns:repeat(3,clamp(76px,20vmin,108px));gap:9px}#pad button{height:clamp(46px,8vh,80px);font-size:clamp(22px,5vmin,34px)}#pad .s{font-size:17px}
-#crop{background:#2b1a0e;color:#fff}#cc{width:min(76vw,46vh);aspect-ratio:4/5;touch-action:none;border-radius:18px;background:#000;cursor:grab}#crop button{color:var(--ink)}#zoom{width:min(320px,80vw);height:44px;accent-color:var(--honey)}
+#crop,#shoot{background:#2b1a0e;color:#fff}#shoot button{color:var(--ink)}#view{position:relative;width:min(76vw,50vh);aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#000}#view video{width:100%;height:100%;object-fit:cover;display:block}#view video.mir{transform:scaleX(-1)}#view svg{position:absolute;inset:0;width:100%;height:100%}#cd{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill}#cc{width:min(76vw,46vh);aspect-ratio:4/5;touch-action:none;border-radius:18px;background:#000;cursor:grab}#crop button{color:var(--ink)}#zoom{width:min(320px,80vw);height:44px;accent-color:var(--honey)}
 #num{font-size:clamp(66px,19vmin,190px);line-height:1;letter-spacing:.05em;color:#c41f38;-webkit-user-select:text;user-select:text}#qr,#qr2{width:clamp(150px,28vmin,290px);aspect-ratio:1}#qr svg,#qr2 svg{width:100%;height:100%;display:block}
 #days{display:flex;background:#f3e4c6;border-radius:99px;padding:5px}#days button{background:none;box-shadow:none;border-radius:99px}#days [aria-pressed=true]{background:var(--ink);color:#fff}
 .in,#login{display:grid;justify-items:center;gap:clamp(10px,2vh,22px)}.in p{max-width:32em}.wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.err{min-height:1.4em;color:#b3132a}
+@media(max-height:520px){.full{gap:8px;padding:8px 12px}#view{width:42vh}#cc{width:38vh}.full .wrap button{min-height:44px;padding-block:5px}}
 </style>
 <section class="full" id="gate" hidden><div><h1 id="gh"></h1><p id="gm" aria-live="polite"></p></div><div id="slots"></div><div id="pad"></div></section>
-<section class="full" id="crop" hidden><div><h1>얼굴 맞추기</h1><p>손가락으로 끌어서 동그라미 안에 얼굴을 채워요</p></div><canvas id="cc" width="480" height="600"></canvas><input type="range" id="zoom" min="1" max="5" step="0.01" value="1" aria-label="확대"><div class="wrap"><button id="cno">취소</button><button class="main" id="cok">이 얼굴로 할래요</button></div></section>
+<section class="full" id="shoot" hidden><div><h1>얼굴 찍기</h1><p id="sm">동그라미 안에 얼굴을 맞추고 찍어요</p></div><div id="view"><video id="vid" playsinline muted autoplay></video><svg viewBox="0 0 480 600" aria-hidden="true"><path fill="#2b1a0e" fill-opacity=".72" fill-rule="evenodd" d="M0 0H480V600H0ZM50 300a190 240 0 0 0 380 0a190 240 0 0 0 -380 0Z"/><ellipse cx="240" cy="300" rx="190" ry="240" fill="none" stroke="#ffc928" stroke-width="6"/></svg><div id="cd" aria-live="polite"></div></div><div class="wrap"><button id="sno">취소</button><button class="main" id="snap">찰칵!</button><button id="s3">3초 뒤</button><button id="flip">카메라 바꾸기</button></div></section>
+<section class="full" id="crop" hidden><div><h1>얼굴 맞추기</h1><p>손가락으로 끌어서 동그라미 안에 얼굴을 채워요</p></div><canvas id="cc" width="480" height="600"></canvas><input type="range" id="zoom" min="1" max="5" step="0.01" value="1" aria-label="확대"><div class="wrap"><button id="cno">취소</button><button id="cre">다시 찍기</button><button class="main" id="cok">이 얼굴로 할래요</button></div></section>
 <section class="full" id="inv" hidden><h1>친구 부르기</h1><div id="qr2"></div><p>QR을 찍거나 링크를 받으면 바로 이 방으로 들어와요</p><p style="font-size:24px">방 번호 <span id="ino"></span></p><div class="wrap"><button class="main" id="ishare">링크 보내기</button><button id="iclose">닫기</button></div></section>
 <section class="full" id="admin" hidden>
   <form id="login"><h1>관리자 접속</h1><label for="pw">쉼 카페에서 쓰는 관리자 비밀번호와 같아요</label><input type="password" id="pw" autocomplete="current-password" maxlength="40" style="width:min(300px,80vw);text-align:center"><p class="err" id="lerr" role="alert"></p><div class="wrap"><button class="main">들어가기</button><button type="button" id="lback">돌아가기</button></div></form>
@@ -126,6 +128,6 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 <script src="vendor/mqtt.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="world.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
