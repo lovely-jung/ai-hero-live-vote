@@ -61,6 +61,7 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 <style>
 #mates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;font-size:14px}#mates div{background:#fff;border-radius:14px;padding:7px 2px;box-shadow:inset 0 0 0 2px var(--line);overflow:hidden;white-space:nowrap}#mates .rdy{box-shadow:inset 0 0 0 3px var(--leaf)}#mates canvas{width:38px;height:47px;display:block;margin:0 auto 3px}#mates small{display:block;font-size:13px;color:#73573a}#mates .rdy small{color:#0f7040}
 #maps,#maps2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#maps2{grid-template-columns:1fr 1fr;gap:10px}#maps2 button{min-height:72px!important;font-size:20px}#maps button,#maps2 button{min-height:60px;color:#fff;text-shadow:0 1px 3px #000a;padding:4px}#maps [aria-pressed=true],#maps2 [aria-pressed=true]{box-shadow:inset 0 0 0 4px #fff,0 0 0 4px var(--ink)}
+#mates.many{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;font-size:13px;max-height:34vh;overflow:auto;flex:none}#mates.many div{padding:5px 1px;border-radius:10px}#mates.many canvas{width:28px!important;height:35px!important;margin-bottom:1px}#mates.many small{font-size:11px}
 #rno{font-size:30px;letter-spacing:.08em;color:#c41f38}
 .sw{display:flex;align-items:center;gap:10px;min-height:44px}.sw input{width:26px;height:26px;accent-color:var(--leaf);flex:none}
 .step button{width:48px;padding:0;font-size:24px}
@@ -72,6 +73,7 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
   <div id="maps"></div>
   <div class="row step" id="cntRow"><span class="g">몇 명이 달릴까요? <span class="small">빈자리는 봇</span></span><button id="less" aria-label="줄이기">−</button><b id="cnt" style="font-weight:400;font-size:22px"></b><button id="more" aria-label="늘리기">+</button></div>
   <label class="sw" id="shareRow"><input type="checkbox" id="share"><span>친구 화면에도 내 얼굴 사진 보이기</span></label>
+  <label class="sw" id="watchRow"><input type="checkbox" id="watch"><span>나는 안 달리고 중계만 보기 (선생님용)</span></label>
   <div class="two"><button id="invite">링크 보내기</button><button id="dress2">꾸미기</button></div>
   <div class="row"><button id="leave">나가기</button><button class="main g" id="start"></button></div>
 </section>
@@ -83,6 +85,9 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 #cam{position:absolute;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));width:clamp(140px,42vw,300px);aspect-ratio:8/5;border:4px solid var(--paper);border-radius:14px}
 #prog{position:absolute;left:16px;right:16px;height:6px;border-radius:9px;background:#fffc}#prog canvas{position:absolute;width:26px;height:32px;top:-14px;margin-left:-13px;transition:left .25s linear}
 #rank{position:absolute;left:12px;display:flex;flex-direction:column;gap:3px;font-size:14px;width:136px}#rank div{display:flex;align-items:center;gap:6px;background:#fffaf0e0;border-radius:10px;padding:3px 8px;white-space:nowrap;overflow:hidden}#rank .me{background:var(--ink);color:#fff}#rank canvas{width:18px;height:22px;flex:none}#rank span{flex:1;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.many #pos{padding:4px 9px;font-size:14px}.many #pos b{font-size:32px;margin-right:1px}}
+.many #prog canvas{width:17px;height:21px;top:-8px;margin-left:-8px}.many #prog .me{width:28px;height:35px;top:-15px;margin-left:-14px}#rank [hidden]{display:none}.many #rank{width:150px}.watch #stick,.watch #item{display:none}.watch #pt{font-size:20px}
+@media(min-width:900px){.watch #rank{width:230px;font-size:20px;gap:5px}.watch #rank div{padding:5px 12px}.watch #rank canvas{width:26px;height:32px}.watch #pos b{font-size:58px}.watch #pos,.watch #pt{font-size:28px}}
 #stick{position:absolute;left:16px;bottom:max(20px,env(safe-area-inset-bottom));width:170px;height:66px;border-radius:22px;background:#fffaf0c8;display:grid;place-items:center}#knob{width:52px;height:52px;border-radius:50%;background:var(--ink)}
 #stick::before,#stick::after{content:"";position:absolute;border:9px solid transparent;top:24px}#stick::before{left:8px;border-right-color:var(--ink);border-left:0}#stick::after{right:8px;border-left-color:var(--ink);border-right:0}
 #item{pointer-events:auto;touch-action:none;position:absolute;right:16px;bottom:max(20px,env(safe-area-inset-bottom));width:112px;height:112px;border-radius:26px;background:#fffaf0c8;box-shadow:none;display:grid;place-items:center;align-content:center;gap:2px;font-size:16px;padding:4px}#item.on{background:#fff;box-shadow:inset 0 0 0 6px var(--honey),0 6px 0 var(--deep)}#item svg{width:60px;height:60px}
@@ -100,7 +105,7 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
   <button id="item" aria-label="아이템 쓰기"><span id="iname">아이템</span></button>
 </div>
 
-<style>#list{display:grid;gap:6px;margin:0;padding:0;list-style:none}#list li{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:6px 14px;font-size:18px;box-shadow:inset 0 0 0 2px var(--line)}#list li.me{box-shadow:inset 0 0 0 4px var(--honey)}#list b{font-weight:400;font-size:26px;width:26px}#list canvas{width:32px;height:40px}#list span{flex:1}</style>
+<style>#list{display:grid;gap:6px;margin:0;padding:0;list-style:none}#list li{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:6px 14px;font-size:18px;box-shadow:inset 0 0 0 2px var(--line)}#list li.me{box-shadow:inset 0 0 0 4px var(--honey)}#list b{font-weight:400;font-size:26px;width:26px}#list canvas{width:32px;height:40px}#list span{flex:1}#list.many{gap:4px;max-height:38vh;overflow:auto;flex:none;position:relative}#list.many li{padding:3px 12px;font-size:16px;border-radius:12px}#list.many b{font-size:20px}#list.many canvas{width:24px;height:30px}@media(min-aspect-ratio:1/1){#list.many{max-height:62vh}}</style>
 <section class="sheet" id="result" hidden>
   <h2 id="rh" style="font-size:32px"></h2><ol id="list"></ol>
   <div class="two"><button id="toHome"></button><button class="main" id="again">한 번 더</button></div><p class="small" id="waitHost" hidden>방장이 다시 시작하면 바로 달려요</p>
@@ -120,7 +125,7 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 <section class="full" id="shoot" hidden><div><h1>얼굴 찍기</h1><p id="sm"></p></div><div id="view"><video id="vid" playsinline muted autoplay></video><svg viewBox="0 0 480 600" aria-hidden="true"><path fill="#fff" fill-opacity=".86" fill-rule="evenodd" d="M0 0H480V600H0ZM50 300a190 240 0 0 0 380 0a190 240 0 0 0 -380 0Z"/><ellipse cx="240" cy="300" rx="190" ry="240" fill="none" stroke="#ffc928" stroke-width="6"/></svg><div id="cd" aria-live="polite"></div></div><div class="wrap"><button id="sno">취소</button><button class="main" id="snap">찰칵!</button><button id="s3">3초 뒤</button><button id="flip">카메라 바꾸기</button></div></section>
 <section class="full" id="busy" hidden><h1>입체 얼굴 만드는 중</h1><p>사진은 밖으로 보내지 않고 이 기기 안에서만 처리해요.<br>처음 한 번은 조금 걸려요.</p></section>
 <section class="full" id="crop" hidden><div><h1>얼굴 맞추기</h1><p>손가락으로 끌어서 동그라미 안에 얼굴을 채워요</p></div><canvas id="cc" width="480" height="600"></canvas><input type="range" id="zoom" min="1" max="5" step="0.01" value="1" aria-label="확대"><div class="wrap"><button id="cno">취소</button><button id="cre">다시 찍기</button><button class="main" id="cok">이 얼굴로 할래요</button></div></section>
-<section class="full" id="inv" hidden><h1>친구 부르기</h1><div id="qr2"></div><p>QR을 찍거나 링크를 받으면 바로 이 방으로 들어와요</p><p style="font-size:24px">방 번호 <span id="ino"></span></p><div class="wrap"><button class="main" id="ishare">링크 보내기</button><button id="iclose">닫기</button></div></section>
+<section class="full" id="inv" hidden><h1>친구 부르기</h1><div id="qr2"></div><p>QR을 찍거나 링크를 받으면 바로 이 방으로 들어와요</p><p style="font-size:24px">방 번호 <span id="ino"></span></p><p id="icount" aria-live="polite" style="font-size:24px"></p><div class="wrap"><button class="main" id="ishare">링크 보내기</button><button id="iclose">닫기</button></div></section>
 <section class="full" id="admin" hidden>
   <form id="login"><h1>관리자 접속</h1><label for="pw">쉼 카페에서 쓰는 관리자 비밀번호와 같아요</label><input type="password" id="pw" autocomplete="current-password" maxlength="40" style="width:min(300px,80vw);text-align:center"><p class="err" id="lerr" role="alert"></p><div class="wrap"><button class="main">들어가기</button><button type="button" id="lback">돌아가기</button></div></form>
   <div class="in" id="aroom" hidden><h1>오늘의 접속번호</h1><div id="num" aria-live="polite"></div><div id="qr"></div><p id="url" style="overflow-wrap:anywhere"></p><div id="days"><button id="d1">오늘만 사용</button><button id="d7">7일 동안 사용</button></div><div class="wrap"><button class="main" id="newc">새 번호 만들기</button><button id="copy">안내문 복사</button><button id="try">게임 열기</button></div><p id="anote"></p></div>
@@ -132,8 +137,8 @@ h1{font-weight:400;margin:0;line-height:1.05}h2{font-weight:400;font-size:22px;m
 <script src="vendor/mqtt.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="facetri.js"></script>
-<script src="world.js?v=10"></script>
-<script src="head.js?v=10"></script>
-<script src="game.js?v=10"></script>
+<script src="world.js?v=11"></script>
+<script src="head.js?v=11"></script>
+<script src="game.js?v=11"></script>
 </body>
 </html>
